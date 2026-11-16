@@ -310,3 +310,22 @@
 .bn-root.bn-container .bn-block-content[data-content-type='database'].ProseMirror-selectednode > * {
   outline: none;
 }
+
+/* Whole blocks that are selected: a blue box behind them, like selected text. */
+.bn-block-highlight {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, #3b82f6 28%, transparent);
+}
+
+/* The rectangle drawn while dragging over blocks. */
+.bn-marquee {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklab, #3b82f6 70%, transparent);
+  background: color-mix(in oklab, #3b82f6 14%, transparent);
+  border-radius: 2px;
+}

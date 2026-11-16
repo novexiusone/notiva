@@ -178,3 +178,29 @@ test('a block can be moved with its drag handle', async ({ page }) => {
   await page.goto('/');
   await expect(block(page, 'paragraph')).toHaveText(['Second', 'First']);
 });
+
+test('a drag that starts beside the text selects the blocks it covers, in blue', async ({
+  page,
+}) => {
+  await newPage(page, 'Notes');
+  await page.keyboard.type('One');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Two');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Three');
+
+  const first = (await block(page, 'paragraph').first().boundingBox())!;
+  const last = (await block(page, 'paragraph').nth(1).boundingBox())!;
+  const edge = (await editor(page).boundingBox())!;
+  // From the empty margin right of the text to the second line.
+  await page.mouse.move(edge.x + edge.width + 20, first.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(edge.x + 40, last.y + last.height - 2, { steps: 6 });
+  await page.mouse.up();
+
+  await expect(page.locator('.bn-block-highlight')).toHaveCount(2);
+
+  // A click on empty space ends it.
+  await page.mouse.click(edge.x + edge.width + 20, last.y + 200);
+  await expect(page.locator('.bn-block-highlight')).toHaveCount(0);
+});

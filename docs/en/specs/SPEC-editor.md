@@ -27,7 +27,8 @@ It is delivered in three steps, one pull request each:
 
 - Below the title the page shows the editor. An empty page shows one empty paragraph with a placeholder.
 - Block types in the MVP: paragraph, headings 1 to 3, bullet list, numbered list, check list, code block, quote, image. BlockNote's other default blocks (table, toggle, file, video, audio) are switched off so that nothing can be written that export and search do not handle yet.
-- Blocks have a drag handle and a `+` on hover. Nested blocks (indented list items) are supported.
+- Blocks have a drag handle and a `+` on hover. They show as soon as the pointer enters the gutter beside the text (96 px), not only after it was over the block. Nested blocks (indented list items) are supported.
+- Blocks are selected whole, shown in blue: a press on a block's handle selects that block while the handle's menu is open; pressing the left button on empty space beside the text and dragging draws a rectangle and selects every top-level block it touches, so that Backspace and copy act on all of them. A click on empty space ends the selection.
 - Undo, redo and the usual formatting shortcuts come from BlockNote and apply within one editor session.
 - An app-level capture-phase `beforeinput` guard drops undo/redo events whose target is not the focused field. This keeps the web view's single document history from undoing editor content while the title or another input has focus, and also covers interactive blocks.
 - Pressing Enter in the title moves the cursor into the first block.
