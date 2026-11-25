@@ -260,6 +260,7 @@
     "row": {
       "properties": "Properties",
       "empty": "Empty",
+      "linkedFrom": "Linked from",
       "loadFailed": "The properties could not be loaded."
     },
     "embed": {

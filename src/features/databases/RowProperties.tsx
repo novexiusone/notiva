@@ -1,15 +1,15 @@
 import { Link } from '@tanstack/react-router';
-import { Table } from 'lucide-react';
+import { Link2, Table } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDatabase, useRows, useSetCell } from '@/features/databases/api';
+import { useDatabase, useIncomingRelations, useRows, useSetCell } from '@/features/databases/api';
 import {
   propertyTypeDefinition,
   type PropertyTypeDefinition,
 } from '@/features/databases/properties/registry';
 import { isSameValue } from '@/features/databases/table/layout';
 import { usePages } from '@/features/pages/api';
-import type { CellValue, Property } from '@/lib/commands';
+import type { CellValue, IncomingRelation, Property } from '@/lib/commands';
 import { cn } from '@/lib/utils';
 
 /**
@@ -60,6 +60,7 @@ export function RowProperties({
   const { t } = useTranslation();
   const database = useDatabase(databaseId);
   const rows = useRows(databaseId);
+  const incoming = useIncomingRelations(rowId);
   const setCell = useSetCell(databaseId);
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -79,38 +80,75 @@ export function RowProperties({
       const definition = propertyTypeDefinition(property.type);
       return definition ? [{ property, definition }] : [];
     });
-  if (shown.length === 0) return null;
-
   const row = rows.data?.find((candidate) => candidate.id === rowId);
   // Loaded, but this row is not among the rows (deleted meanwhile): nothing to edit.
   if (rows.isSuccess && !row) return null;
 
   return (
-    <div
-      role="group"
-      aria-label={t('databases.row.properties')}
-      aria-busy={!row || undefined}
-      className="mb-6"
-    >
-      <dl className="flex flex-col">
-        {shown.map(({ property, definition }) => (
-          <PropertyLine
-            key={property.id}
-            property={property}
-            definition={definition}
-            // While the rows load, the names are there and the values follow.
-            value={row ? (row.cells[property.id] ?? null) : undefined}
-            editing={!readOnly && editing === property.id}
-            readOnly={readOnly}
-            onEdit={() => setEditing(property.id)}
-            onClose={() => setEditing(null)}
-            onCommit={(next, current) => {
-              if (!isSameValue(next, current)) setCell(rowId, property.id, next);
-            }}
-          />
-        ))}
-      </dl>
-    </div>
+    <>
+      {shown.length > 0 ? (
+        <div
+          role="group"
+          aria-label={t('databases.row.properties')}
+          aria-busy={!row || undefined}
+          className="mb-6"
+        >
+          <dl className="flex flex-col">
+            {shown.map(({ property, definition }) => (
+              <PropertyLine
+                key={property.id}
+                property={property}
+                definition={definition}
+                // While the rows load, the names are there and the values follow.
+                value={row ? (row.cells[property.id] ?? null) : undefined}
+                editing={!readOnly && editing === property.id}
+                readOnly={readOnly}
+                onEdit={() => setEditing(property.id)}
+                onClose={() => setEditing(null)}
+                onCommit={(next, current) => {
+                  if (!isSameValue(next, current)) setCell(rowId, property.id, next);
+                }}
+              />
+            ))}
+          </dl>
+        </div>
+      ) : null}
+      <IncomingRelations groups={incoming.data} />
+    </>
+  );
+}
+
+/** The one-way relations that point at this row, grouped by their source property. */
+function IncomingRelations({ groups }: { groups: IncomingRelation[] | undefined }) {
+  const { t } = useTranslation();
+  if (!groups || groups.length === 0) return null;
+
+  return (
+    <nav aria-label={t('databases.row.linkedFrom')} className="mb-6">
+      <h2 className="text-muted-foreground mb-1 text-xs font-medium">
+        {t('databases.row.linkedFrom')}
+      </h2>
+      {groups.map(({ property, rows }) => (
+        <section key={property.id} className="mb-2">
+          <h3 className="text-muted-foreground px-2 py-1 text-sm">{property.name}</h3>
+          <ul>
+            {rows.map((row) => (
+              <li key={row.id}>
+                <Link
+                  to="/page/$pageId"
+                  params={{ pageId: row.id }}
+                  search={{}}
+                  className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/60 flex h-7 items-center gap-2 rounded-sm px-2 text-sm outline-none focus-visible:ring-2"
+                >
+                  <Link2 size={14} aria-hidden className="shrink-0" />
+                  <span className="truncate">{row.title || t('pages.untitled')}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
   );
 }
 
