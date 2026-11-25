@@ -139,6 +139,33 @@ describe('a database page', () => {
     );
   });
 
+  it('groups relations without nesting links in the group button', async () => {
+    const relationView: View = {
+      ...allView,
+      config: {
+        version: 1,
+        type: 'table',
+        filters: [],
+        sorts: [],
+        properties: [],
+        groupBy: { propertyId: 'link', collapsed: [] },
+      },
+    };
+    renderApp({
+      ...tasks,
+      properties: [
+        ...tasks.properties,
+        { ...property('link', 'Linked', 'relation', 1.5), targetId: 'db' },
+      ],
+      cells: { ...tasks.cells, r1: { ...tasks.cells.r1, link: ['r2'] } },
+      views: [relationView],
+    });
+
+    const group = await screen.findByRole('button', { name: '1 linked row, 1 row' });
+    expect(await within(group).findByText('Build it')).toBeInTheDocument();
+    expect(within(group).queryByRole('link')).toBeNull();
+  });
+
   it('chooses the target database when adding a relation property', async () => {
     const { user } = renderApp({
       ...tasks,

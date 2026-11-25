@@ -2,7 +2,12 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { CellValue, FilterOperator, Property, ViewFilter } from '@/lib/commands';
 
-export type DisplayProps = { value: CellValue; property: Property };
+export type DisplayProps = {
+  value: CellValue;
+  property: Property;
+  /** Group headers show linked values without nested interactive elements. */
+  interactive?: boolean;
+};
 
 export type EditorProps = {
   value: CellValue;

@@ -67,10 +67,10 @@ function LinkedTitles({
   );
 }
 
-export function RelationDisplay({ value, property }: DisplayProps) {
+export function RelationDisplay({ value, property, interactive = true }: DisplayProps) {
   const rows = useRows(property.targetId ?? '');
   const ids = relationIds(value);
-  return ids ? <LinkedTitles ids={ids} rows={rows.data} interactive /> : null;
+  return ids ? <LinkedTitles ids={ids} rows={rows.data} interactive={interactive} /> : null;
 }
 
 /** A searchable list of target rows. Selecting a linked row unlinks it. */

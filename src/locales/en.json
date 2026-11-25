@@ -254,6 +254,8 @@
     },
     "group": {
       "empty": "No {{name}}",
+      "linkedRows_one": "{{count}} linked row",
+      "linkedRows_other": "{{count}} linked rows",
       "collapse": "Collapse",
       "expand": "Expand"
     },

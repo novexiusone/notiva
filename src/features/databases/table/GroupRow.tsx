@@ -54,7 +54,9 @@ export const GroupRow = memo(function GroupRow({
   const label =
     value === null
       ? t('databases.group.empty', { name: property.name })
-      : groupLabel(value, property, i18n.language);
+      : Array.isArray(value)
+        ? t('databases.group.linkedRows', { count: value.length })
+        : groupLabel(value, property, i18n.language);
 
   return (
     <div
@@ -89,7 +91,7 @@ export const GroupRow = memo(function GroupRow({
             {value === null || !Display ? (
               <span className="text-muted-foreground truncate">{label}</span>
             ) : (
-              <Display value={value} property={property} />
+              <Display value={value} property={property} interactive={false} />
             )}
           </span>
           <span aria-hidden className="text-muted-foreground shrink-0 tabular-nums">

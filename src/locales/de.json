@@ -254,6 +254,8 @@
     },
     "group": {
       "empty": "Ohne {{name}}",
+      "linkedRows_one": "{{count}} verlinkte Zeile",
+      "linkedRows_other": "{{count}} verlinkte Zeilen",
       "collapse": "Zuklappen",
       "expand": "Aufklappen"
     },
