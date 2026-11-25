@@ -89,7 +89,7 @@ describe('the page of a row', () => {
     expect(await value('Notes')).toHaveAccessibleName('Notes Empty');
   });
 
-  it('leaves out a property whose type has no editor yet, without breaking the page', async () => {
+  it('lists a relation with links to its target rows', async () => {
     renderApp({
       ...tasks,
       properties: [
@@ -100,7 +100,17 @@ describe('the page of a row', () => {
     });
 
     await waitFor(async () =>
-      expect((await lines()).map(([name]) => name)).toEqual(['Notes', 'Hours', 'Due', 'Status']),
+      expect(await lines()).toEqual([
+        ['Notes', 'First draft'],
+        ['Hours', '3'],
+        ['Linked', 'Build it'],
+        ['Due', 'Nov 14, 2026'],
+        ['Status', 'Done'],
+      ]),
+    );
+    expect(await within(await list()).findByRole('link', { name: 'Build it' })).toHaveAttribute(
+      'href',
+      '/page/r2',
     );
   });
 

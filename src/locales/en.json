@@ -127,7 +127,10 @@
       "clear": "Clear",
       "searchOptions": "Search or create an option",
       "createOption": "Create “{{name}}”",
-      "noOptions": "No options yet"
+      "noOptions": "No options yet",
+      "searchRows": "Search rows",
+      "loadingRows": "Loading rows…",
+      "noRows": "No rows found"
     },
     "table": {
       "selectRow": "Select {{title}}",
@@ -156,6 +159,7 @@
       "addProperty": "Add a property",
       "chooseType": "Type",
       "propertyName": "Property name",
+      "targetDatabase": "Target database",
       "add": "Add",
       "cancel": "Cancel",
       "deletePropertyTitle": "Delete “{{name}}”?",

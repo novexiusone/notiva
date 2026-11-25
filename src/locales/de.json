@@ -127,7 +127,10 @@
       "clear": "Leeren",
       "searchOptions": "Option suchen oder anlegen",
       "createOption": "„{{name}}“ anlegen",
-      "noOptions": "Noch keine Optionen"
+      "noOptions": "Noch keine Optionen",
+      "searchRows": "Zeilen suchen",
+      "loadingRows": "Zeilen werden geladen…",
+      "noRows": "Keine Zeilen gefunden"
     },
     "table": {
       "selectRow": "{{title}} auswählen",
@@ -156,6 +159,7 @@
       "addProperty": "Eigenschaft hinzufügen",
       "chooseType": "Typ",
       "propertyName": "Name der Eigenschaft",
+      "targetDatabase": "Zieldatenbank",
       "add": "Hinzufügen",
       "cancel": "Abbrechen",
       "deletePropertyTitle": "„{{name}}“ löschen?",

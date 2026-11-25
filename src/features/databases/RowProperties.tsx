@@ -72,7 +72,7 @@ export function RowProperties({
   }
   if (!database.isSuccess) return null;
 
-  // A type this version cannot show yet (relation) is left out, as in the table.
+  // A type without an editor is left out, as in the table.
   const shown: Shown[] = [...database.data.properties]
     .sort((a, b) => a.position - b.position)
     .flatMap((property) => {
