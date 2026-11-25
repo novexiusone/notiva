@@ -980,3 +980,77 @@ async fn benchmark() {
         println!("{}", change.report());
     }
 }
+
+/// Two targets per row: 20,000 relation edges over the seeded 10,000 rows.
+async fn seed_relation_edges(storage: &Storage, database: &str) {
+    let property = storage
+        .create_property(database, "Related", PropertyType::Relation, Some(database))
+        .await
+        .unwrap()
+        .id;
+    for start in (0..ROWS).step_by(BATCH) {
+        let mut statement = String::from(
+            "LET $property = type::record('property', $id);
+             INSERT RELATION INTO row_link [",
+        );
+        for row in start..(start + BATCH).min(ROWS) {
+            for offset in [1, 2] {
+                let target = (row + offset) % ROWS;
+                write!(
+                    statement,
+                    "{{ in: page:r{row}, out: page:r{target}, property: $property, position: {offset}.0 }},"
+                )
+                .unwrap();
+            }
+        }
+        statement.push_str("] RETURN NONE;");
+        storage
+            .db
+            .query(statement)
+            .bind(("id", property.clone()))
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
+    }
+}
+
+#[tokio::test]
+#[ignore = "benchmark, run on demand"]
+async fn benchmark_relation_rows() {
+    let directory = tempfile::tempdir().unwrap();
+    let storage = Storage::open(&directory.path().join("db")).await.unwrap();
+    let (database, _) = seed_database(&storage).await;
+    seed_relation_edges(&storage, &database).await;
+
+    let rows = storage.list_rows(&database).await.unwrap();
+    assert_eq!(rows.len(), ROWS);
+    assert_eq!(
+        rows.iter().map(|row| row.cells.len()).sum::<usize>(),
+        ROWS * (PROPERTIES + 1)
+    );
+    drop(rows);
+
+    let mut samples = Vec::new();
+    for _ in 0..LARGE_SAMPLES {
+        let started = Instant::now();
+        let rows = storage.list_rows(&database).await.unwrap();
+        samples.push((started.elapsed(), rows.len()));
+    }
+    let timings = Timings {
+        name: "Database: list_rows, 10,000 rows and 20,000 relation edges",
+        target: Some(Duration::from_millis(200)),
+        samples,
+    };
+    timings.assert_rows(|rows| rows == ROWS);
+    let mut durations: Vec<Duration> = timings.samples.iter().map(|sample| sample.0).collect();
+    durations.sort();
+    let p95 = durations[durations.len() * 95 / 100];
+    println!("\n| Query | Rows | Median | p95 | Max | Target | Result |");
+    println!("| --- | --- | --- | --- | --- | --- | --- |");
+    println!("{}", timings.report());
+    assert!(
+        p95 < Duration::from_millis(200),
+        "relation rows p95 was {p95:?}"
+    );
+}
