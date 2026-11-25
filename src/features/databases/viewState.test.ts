@@ -27,7 +27,6 @@ const properties: Property[] = [
   property('pages', 'number', 0),
   property('due', 'date', 1),
   property('notes', 'text', 3),
-  // No column yet, but it exists.
   { ...property('link', 'relation', 4), targetId: 'db' },
 ];
 
@@ -106,13 +105,14 @@ describe('the round trip through the table state', () => {
     ]);
     expect(state.grouping).toEqual(['status']);
     expect(state.expanded).toEqual({ 'status:open': false, 'status:': false });
-    expect(state.columnOrder).toEqual(['title', 'notes', 'pages', 'status', 'due']);
+    expect(state.columnOrder).toEqual(['title', 'notes', 'pages', 'status', 'due', 'link']);
     expect(state.columnVisibility).toEqual({
       title: true,
       notes: true,
       pages: false,
       status: true,
       due: true,
+      link: true,
     });
     expect(state.columnSizing).toEqual({ title: 240, notes: 120, pages: 80.5 });
   });
@@ -134,6 +134,7 @@ describe('the round trip through the table state', () => {
       { propertyId: 'pages', visible: false, width: 80.5 },
       { propertyId: 'status', visible: true, width: null },
       { propertyId: 'due', visible: true, width: 90 },
+      { propertyId: 'link', visible: true, width: null },
     ]);
     expect({ ...resized, properties: table.properties }).toEqual(table);
 
@@ -186,7 +187,7 @@ describe('a configuration that mentions what is gone', () => {
       { id: 'status', value: [{ index: 2, filter: stale.filters[2] }] },
     ]);
     expect(state.sorting).toEqual([{ id: 'pages', desc: true }]);
-    expect(state.columnOrder).toEqual(['title', 'pages', 'due', 'status', 'notes']);
+    expect(state.columnOrder).toEqual(['title', 'pages', 'due', 'status', 'notes', 'link']);
     expect(state.columnVisibility).toMatchObject({ pages: false });
     expect(state.columnVisibility).not.toHaveProperty('deleted');
     expect(state.columnSizing).toEqual({});
@@ -209,7 +210,7 @@ describe('a configuration that mentions what is gone', () => {
     expect(sorted).toEqual({ ...stale, sorts: [] });
   });
 
-  it('keeps what it mentions about a property that exists but has no column', () => {
+  it('writes changes for a relation property like any other column', () => {
     const config: ViewConfig = {
       ...emptyViewConfig('table'),
       filters: [{ propertyId: 'link', operator: 'isEmpty', value: null }],
@@ -217,7 +218,9 @@ describe('a configuration that mentions what is gone', () => {
       properties: [{ propertyId: 'link', visible: false, width: 300 }],
     };
     const state = fromConfig(config, properties);
-    expect(state.columnFilters).toEqual([]);
+    expect(state.columnFilters).toEqual([
+      { id: 'link', value: [{ index: 0, filter: config.filters[0] }] },
+    ]);
 
     const changed = toConfig(
       {
@@ -237,20 +240,14 @@ describe('a configuration that mentions what is gone', () => {
       properties,
     );
 
-    expect(changed.sorts).toEqual([
-      { propertyId: 'pages', direction: 'asc' },
-      { propertyId: 'link', direction: 'asc' },
-    ]);
-    expect(changed.filters).toEqual([
-      { propertyId: 'pages', operator: 'isEmpty', value: null },
-      { propertyId: 'link', operator: 'isEmpty', value: null },
-    ]);
+    expect(changed.sorts).toEqual([{ propertyId: 'pages', direction: 'asc' }]);
+    expect(changed.filters).toEqual([{ propertyId: 'pages', operator: 'isEmpty', value: null }]);
     expect(changed.properties).toEqual([
+      { propertyId: 'link', visible: false, width: 300 },
       { propertyId: 'pages', visible: true, width: null },
       { propertyId: 'due', visible: false, width: null },
       { propertyId: 'status', visible: true, width: null },
       { propertyId: 'notes', visible: true, width: null },
-      { propertyId: 'link', visible: false, width: 300 },
     ]);
   });
 });
@@ -268,6 +265,7 @@ describe('the columns of a view', () => {
       'pages',
       'due',
       'notes',
+      'link',
     ]);
   });
 
@@ -298,7 +296,7 @@ describe('the columns of a view', () => {
 
     const state = fromConfig(config, properties);
 
-    expect(state.columnOrder).toEqual(['title', 'notes', 'due', 'pages', 'status']);
+    expect(state.columnOrder).toEqual(['title', 'notes', 'due', 'pages', 'status', 'link']);
     expect(state.columnSizing).toEqual({ notes: 310, due: 90 });
   });
 
@@ -317,6 +315,7 @@ describe('the columns of a view', () => {
       { propertyId: 'due', visible: false, width: null },
       { propertyId: 'status', visible: true, width: null },
       { propertyId: 'notes', visible: true, width: null },
+      { propertyId: 'link', visible: true, width: null },
     ]);
     expect(fromConfig(hidden, properties).columnOrder).toEqual(state.columnOrder);
   });

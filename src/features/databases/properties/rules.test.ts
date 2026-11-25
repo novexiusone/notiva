@@ -43,14 +43,10 @@ function filter(operator: FilterOperator, value: ViewFilter['value']): ViewFilte
 }
 
 describe('the registry', () => {
-  it('has an entry for text, number, date and select', () => {
-    for (const type of ['text', 'number', 'date', 'select'] as const) {
+  it('has an entry for every property type', () => {
+    for (const type of ['text', 'number', 'date', 'select', 'relation'] as const) {
       expect(propertyTypeDefinition(type)).toBeDefined();
     }
-  });
-
-  it('has none for relation yet, so callers can skip it', () => {
-    expect(propertyTypeDefinition('relation')).toBeUndefined();
   });
 });
 
