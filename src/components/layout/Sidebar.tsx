@@ -13,6 +13,7 @@ import { useExport } from '@/features/export/useExport';
 import { Favourites } from '@/features/pages/Favourites';
 import { PageTree } from '@/features/pages/PageTree';
 import { commands } from '@/lib/commands';
+import { isMacOS, shortcutLabel } from '@/lib/platform';
 
 export function Sidebar({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation();
@@ -22,11 +23,21 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
 
   return (
     <aside className="bg-sidebar flex w-60 shrink-0 flex-col border-r select-none">
-      {/* Leaves room for the window controls and lets the window be dragged. */}
-      <div data-tauri-drag-region className="h-11 shrink-0" />
+      {/* macOS only: room for the traffic lights over the content, and a drag handle.
+          Linux and Windows have a native title bar above the window instead. */}
+      {isMacOS() ? (
+        <div data-tauri-drag-region className="h-11 shrink-0" />
+      ) : (
+        <div className="h-2 shrink-0" />
+      )}
 
       <nav className="flex flex-col gap-px px-2">
-        <SidebarItem icon={Search} label={t('sidebar.search')} hint="⌘K" onClick={onSearch} />
+        <SidebarItem
+          icon={Search}
+          label={t('sidebar.search')}
+          hint={shortcutLabel('K')}
+          onClick={onSearch}
+        />
         <SidebarItem icon={Home} label={t('sidebar.home')} onClick={() => navigate({ to: '/' })} />
       </nav>
 
