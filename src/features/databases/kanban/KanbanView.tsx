@@ -176,12 +176,12 @@ export function KanbanView({
     <section
       aria-label={t('databases.kanban.board')}
       className="flex max-w-full flex-col gap-2 pb-4"
-      style={{ paddingLeft: TABLE_INSET, paddingRight: TABLE_INSET }}
     >
       <div
         role="group"
         aria-label={t('databases.kanban.settings')}
         className="flex flex-wrap items-center gap-2"
+        style={{ paddingLeft: TABLE_INSET, paddingRight: TABLE_INSET }}
       >
         <KanbanGroupSelect
           config={config}
@@ -198,8 +198,10 @@ export function KanbanView({
       </div>
       <KanbanDragProvider onMove={move}>
         <div
+          // The columns scroll across the whole main area; the inset only lines the
+          // first one up with the title, so the board is not cut off at the text column.
           className="overscroll-x-contain flex items-stretch gap-3 overflow-x-auto"
-          style={{ maxHeight: TABLE_MAX_HEIGHT }}
+          style={{ maxHeight: TABLE_MAX_HEIGHT, paddingLeft: TABLE_INSET }}
         >
           {visibleGroups.map((group) => (
             <KanbanColumn
@@ -215,6 +217,12 @@ export function KanbanView({
               onNew={() => addRow(group.value)}
             />
           ))}
+          {/* Trailing padding of a scroll container is not kept by every webview; the gap is taken off. */}
+          <div
+            aria-hidden
+            className="shrink-0"
+            style={{ width: `calc(${TABLE_INSET} - 0.75rem)` }}
+          />
         </div>
       </KanbanDragProvider>
     </section>
