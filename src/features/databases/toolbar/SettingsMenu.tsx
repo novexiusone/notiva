@@ -22,7 +22,12 @@ import {
   readFilters,
   readSorts,
 } from '@/features/databases/viewState';
-import { viewTypeIcons, viewTypes, type ViewType } from '@/features/databases/viewTypes';
+import {
+  viewTypeIcon,
+  viewTypeIcons,
+  viewTypes,
+  type ViewType,
+} from '@/features/databases/viewTypes';
 import { IconPickerPanel } from '@/features/pages/IconPicker';
 import type { View } from '@/lib/commands';
 import { cn } from '@/lib/utils';
@@ -181,7 +186,7 @@ export function SettingsMenu({
               <NameRow key={`${view.id}:${view.name}`} view={view} onRename={onRename} />
               <div className="flex flex-col">
                 <MenuRow
-                  icon={viewTypeIcons[config.type]}
+                  icon={viewTypeIcon(config.type)}
                   label={t('databases.toolbar.layout')}
                   value={t(`databases.views.types.${config.type}`)}
                   onClick={() => setScreen('layout')}
