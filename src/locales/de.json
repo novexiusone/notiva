@@ -8,7 +8,9 @@
     "noFavourites": "Noch keine Favoriten",
     "pagesMenu": "Weiteres erstellen",
     "noPages": "Noch keine Seiten",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "hide": "Seitenleiste ausblenden",
+    "show": "Seitenleiste einblenden"
   },
   "home": {
     "title": "Start",

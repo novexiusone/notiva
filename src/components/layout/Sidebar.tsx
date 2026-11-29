@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Home, Search, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SidebarItem } from '@/components/layout/SidebarItem';
+import { SidebarToggle } from '@/components/layout/SidebarToggle';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +16,7 @@ import { PageTree } from '@/features/pages/PageTree';
 import { commands } from '@/lib/commands';
 import { isMacOS, shortcutLabel } from '@/lib/platform';
 
-export function Sidebar({ onSearch }: { onSearch: () => void }) {
+export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const exportMarkdown = useExport();
@@ -23,10 +24,13 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
 
   return (
     <aside className="bg-sidebar flex w-60 shrink-0 flex-col border-r select-none">
-      {/* macOS only: room for the traffic lights over the content, and a drag handle.
-          Linux and Windows have a native title bar above the window instead. */}
+      {/* macOS only: room for the traffic lights over the content, the sidebar toggle
+          right of them, and a drag handle. Linux and Windows have a native title bar
+          above the window, and the toggle sits in the main area's top bar instead. */}
       {isMacOS() ? (
-        <div data-tauri-drag-region className="h-11 shrink-0" />
+        <div data-tauri-drag-region className="flex h-11 shrink-0 items-center pl-[78px]">
+          <SidebarToggle collapsed={false} onToggle={onToggle} />
+        </div>
       ) : (
         <div className="h-2 shrink-0" />
       )}

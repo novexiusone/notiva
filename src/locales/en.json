@@ -8,7 +8,9 @@
     "noFavourites": "No favourites yet",
     "pagesMenu": "More to create",
     "noPages": "No pages yet",
-    "settings": "Settings"
+    "settings": "Settings",
+    "hide": "Hide sidebar",
+    "show": "Show sidebar"
   },
   "home": {
     "title": "Home",
