@@ -830,6 +830,28 @@ describe('the views of a database', () => {
     ]);
   });
 
+  it('changes the layout of a view in place from its settings', async () => {
+    const { user } = renderApp({ ...withViews, views: [view('v1', 'All', 0)] });
+    await grid();
+
+    const panel = await openSettings(user, /^Layout/);
+    expect(within(panel).getByRole('button', { name: 'Table' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await user.click(within(panel).getByRole('button', { name: 'Board' }));
+
+    expect(await screen.findByRole('region', { name: 'Kanban board' })).toBeInTheDocument();
+    expect(screen.queryByRole('grid')).toBeNull();
+    expect(await tab('All')).toBeInTheDocument();
+    await waitFor(async () =>
+      expect((await storedView('v1'))?.config).toMatchObject({
+        type: 'kanban',
+        groupPropertyId: 'status',
+      }),
+    );
+  });
+
   it('cannot delete the last view', async () => {
     const { user } = renderApp({ ...withViews, views: [view('v1', 'All', 0)] });
 

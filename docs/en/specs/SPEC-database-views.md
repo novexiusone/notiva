@@ -38,6 +38,7 @@ FullCalendar brings `temporal-polyfill` as a peer dependency. That is a new depe
 - A database has at least one view. A new database gets one table view named "Table".
 - Tabs above the table switch between views. `+` adds a view: choose the type. A tab's menu offers rename and delete. The last view cannot be deleted.
 - `+` offers the types that are built: the table, later kanban (#65) and calendar (#66). A stored view of a type that is not built yet shows a notice instead of the table.
+- The Layout entry of a view's settings changes the type of that view in place. Filters, sorts, the visible properties and the name stay. A board takes the table's group property if it is a select property, else the first select property; a table groups by the board's property; a calendar takes the first date property. Without a fitting property the view shows its setup notice.
 - A new view is named after its type: "Table", then "Table 2". Renaming to an empty name keeps the old name. Deleting a view asks first; deleting the active one shows its neighbour.
 - The active view is part of the address (`/page/<id>?view=<viewId>`) and the last one per database is remembered locally. Without a view in the address, the remembered one is shown, else the first. An address that names a view that is gone is corrected.
 - A change to a view shows at once and is saved half a second after the last change, and also when another view is shown, the database is left or the window goes away. A rename is saved at once.
@@ -69,7 +70,7 @@ FullCalendar brings `temporal-polyfill` as a peer dependency. That is a new depe
 
 ### Kanban
 
-- The view is grouped by one select property, chosen when the view is created and changeable later. A database without a select property is offered to create one.
+- The view is grouped by one select property, chosen when the view is created or its layout is changed, and changeable later. A database without a select property is offered to create one.
 - One column per option in the option's order, and one for rows without a value. Columns can be hidden.
 - A card shows the row's title and the view's visible properties. Clicking it opens the row.
 - Dragging a card to another column sets the property to that option. Dragging inside a column changes the manual order, unless the view has a sort.
@@ -77,7 +78,7 @@ FullCalendar brings `temporal-polyfill` as a peer dependency. That is a new depe
 
 ### Calendar
 
-- A month grid. The view shows each row on the day of one date property, chosen when the view is created. Rows without that date are not shown; the toolbar says how many there are.
+- A month grid. The view shows each row on the day of one date property, chosen when the view is created or its layout is changed. Rows without that date are not shown; the toolbar says how many there are.
 - Dragging an entry to another day changes the date. Clicking a day creates a row with that date. Clicking an entry opens the row.
 - Month and weekday names and the first day of the week follow the UI language.
 

@@ -1,5 +1,6 @@
 import type { Property, PropertyType, ViewConfig } from '@/lib/commands';
 import {
+  changeViewType,
   emptyViewConfig,
   fromConfig,
   groupKey,
@@ -349,5 +350,56 @@ describe('the helpers the toolbar uses', () => {
     expect(groupKey(null, notes!)).toBe('');
     expect(groupKey(undefined, notes!)).toBe('');
     expect(groupRowId('status', '')).toBe('status:');
+  });
+});
+
+describe('changeViewType', () => {
+  const filters = [{ propertyId: 'notes', operator: 'contains' as const, value: 'x' }];
+  const sorts = [{ propertyId: 'due', direction: 'asc' as const }];
+  const table: ViewConfig = {
+    ...emptyViewConfig('table'),
+    filters,
+    sorts,
+    groupBy: { propertyId: 'status', collapsed: ['done'] },
+  } as ViewConfig;
+
+  it('keeps filters, sorts and properties, and takes over a select grouping for a board', () => {
+    expect(changeViewType(table, 'kanban', properties)).toEqual({
+      version: 1,
+      type: 'kanban',
+      filters,
+      sorts,
+      properties: [],
+      groupPropertyId: 'status',
+      hiddenGroups: [],
+    });
+  });
+
+  it('falls back to the first select property, or none, for a board', () => {
+    const byDate = { ...table, groupBy: { propertyId: 'due', collapsed: [] } } as ViewConfig;
+    expect(changeViewType(byDate, 'kanban', properties)).toMatchObject({
+      groupPropertyId: 'status',
+    });
+    const noSelect = properties.filter((property) => property.type !== 'select');
+    expect(changeViewType(byDate, 'kanban', noSelect)).toMatchObject({ groupPropertyId: null });
+  });
+
+  it('groups a table by the board property and gives a calendar the first date', () => {
+    const board = changeViewType(table, 'kanban', properties);
+    expect(changeViewType(board, 'table', properties)).toMatchObject({
+      type: 'table',
+      groupBy: { propertyId: 'status', collapsed: [] },
+    });
+    expect(changeViewType(board, 'calendar', properties)).toMatchObject({
+      type: 'calendar',
+      datePropertyId: 'due',
+    });
+    expect(changeViewType(emptyViewConfig('calendar'), 'table', properties)).toMatchObject({
+      groupBy: null,
+    });
+  });
+
+  it('leaves a view of the same type unchanged', () => {
+    expect(changeViewType(table, 'table', properties)).toBe(table);
   });
 });
