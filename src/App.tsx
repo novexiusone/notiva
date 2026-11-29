@@ -2,7 +2,7 @@ import { Outlet } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 import { MainArea } from '@/components/layout/MainArea';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { useSidebarShortcut } from '@/components/layout/SidebarToggle';
+import { useSidebarShortcut } from '@/components/layout/useSidebarShortcut';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useUndoFocusGuard } from '@/features/editor/useUndoFocusGuard';

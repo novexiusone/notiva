@@ -1,5 +1,4 @@
 import { PanelLeft } from 'lucide-react';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { shortcutLabel } from '@/lib/platform';
 
@@ -28,19 +27,4 @@ export function SidebarToggle({
       <PanelLeft size={16} aria-hidden />
     </button>
   );
-}
-
-/** Calls `onTrigger` when Cmd+\ (Ctrl+\ outside macOS) is pressed anywhere in the app. */
-export function useSidebarShortcut(onTrigger: () => void) {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === '\\') {
-        event.preventDefault();
-        onTrigger();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onTrigger]);
 }
