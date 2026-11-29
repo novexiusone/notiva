@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { page, renderApp } from '@/test/renderApp';
+import { shortcutLabel } from '@/lib/platform';
 
 /** The page tree, once the app has rendered and the pages have loaded. */
 function tree() {
@@ -14,7 +15,9 @@ describe('sidebar', () => {
   it('shows search, home, settings and the app version', async () => {
     renderApp();
 
-    expect(await screen.findByRole('button', { name: /Search/ })).toHaveTextContent('⌘K');
+    expect(await screen.findByRole('button', { name: /Search/ })).toHaveTextContent(
+      shortcutLabel('K'),
+    );
     expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
     expect(await screen.findByText('v0.0.0-fake')).toBeInTheDocument();
