@@ -1,4 +1,4 @@
-import { CalendarDays, SquareKanban, Table2, type LucideIcon } from 'lucide-react';
+import { CalendarDays, LayoutGrid, SquareKanban, Table2, type LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { KanbanView } from '@/features/databases/kanban/KanbanView';
 import { CalendarView } from '@/features/databases/calendar/CalendarView';
@@ -16,12 +16,17 @@ export type ViewRendererProps = {
   onConfigChange: (config: ViewConfig) => void;
 };
 
-/** The icon of each type, also of one this version cannot show yet. */
+/** The icon of each type this version knows. */
 export const viewTypeIcons: Record<ViewType, LucideIcon> = {
   table: Table2,
   kanban: SquareKanban,
   calendar: CalendarDays,
 };
+
+/** The icon of a stored view's type, with a neutral one for a type from a newer version. */
+export function viewTypeIcon(type: ViewType): LucideIcon {
+  return (viewTypeIcons as Partial<Record<string, LucideIcon>>)[type] ?? LayoutGrid;
+}
 
 type ViewTypeDefinition = {
   Renderer: ComponentType<ViewRendererProps>;

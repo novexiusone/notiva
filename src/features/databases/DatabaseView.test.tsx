@@ -839,18 +839,18 @@ describe('the views of a database', () => {
   });
 
   it('shows a notice for a view type this version cannot show yet', async () => {
-    const calendar: ViewConfig = {
+    // Every type in ViewConfig can be shown now, so a newer version's type stands in.
+    const gallery = {
       version: 1,
-      type: 'calendar',
+      type: 'gallery',
       filters: [],
       sorts: [],
       properties: [],
-      datePropertyId: 'due',
-    };
+    } as unknown as ViewConfig;
     renderApp({
       ...withViews,
-      views: [view('v1', 'All', 0), view('c', 'Calendar', 1, calendar)],
-      path: '/page/db?view=c',
+      views: [view('v1', 'All', 0), view('g', 'Gallery', 1, gallery)],
+      path: '/page/db?view=g',
     });
 
     expect(await screen.findByRole('status')).toHaveTextContent(

@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { useViewIcon } from '@/features/databases/viewIcons';
-import { viewTypeIcons } from '@/features/databases/viewTypes';
+import { viewTypeIcon } from '@/features/databases/viewTypes';
 import { ICONS_BY_NAME, iconName } from '@/features/pages/pageIcons';
 import type { View } from '@/lib/commands';
 import { cn } from '@/lib/utils';
@@ -28,7 +28,7 @@ export function ViewIcon({
       </span>
     );
   }
-  return createElement(named ?? viewTypeIcons[view.config.type], {
+  return createElement(named ?? viewTypeIcon(view.config.type), {
     'aria-hidden': true,
     size,
     className,
