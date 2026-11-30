@@ -28,7 +28,7 @@ export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle
           right of them, and a drag handle. Linux and Windows have a native title bar
           above the window, and the toggle sits in the main area's top bar instead. */}
       {isMacOS() ? (
-        <div data-tauri-drag-region className="flex h-11 shrink-0 items-center pl-[78px]">
+        <div data-tauri-drag-region className="flex h-11 shrink-0 items-center pl-[84px]">
           <SidebarToggle collapsed={false} onToggle={onToggle} />
         </div>
       ) : (
