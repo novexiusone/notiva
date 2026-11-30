@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 
 export type AppInfo = { name: string; version: string };
 
@@ -251,6 +252,22 @@ export type PageVersion = {
 /** The only place that calls into the Rust backend. */
 export const commands = {
   appInfo: () => invoke<AppInfo>('app_info'),
+
+  /**
+   * Sets the theme of the native window, `null` to follow the system. Outside
+   * Tauri (tests, the fake backend in a browser) there is no window to set.
+   */
+  setWindowTheme: (theme: 'light' | 'dark' | null) => {
+    try {
+      getCurrentWindow()
+        .setTheme(theme)
+        .catch(() => {
+          // A window that cannot change its theme keeps the system's.
+        });
+    } catch {
+      // Not running inside Tauri.
+    }
+  },
 
   listPages: () => invoke<Page[]>('list_pages'),
   createPage: (parentId: string | null) => invoke<Page>('create_page', { parentId }),

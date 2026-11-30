@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@/lib/i18n';
 import { lastPage } from '@/lib/localState';
+import { installPreferences } from '@/lib/preferences';
 import { createQueryClient } from '@/lib/queryClient';
 import { createAppRouter } from '@/router';
 import '@/styles/globals.css';
@@ -13,6 +14,8 @@ if (import.meta.env.VITE_FAKE_BACKEND) {
   const { installFakeBackend } = await import('@/test/fakeBackend');
   installFakeBackend({ persist: true });
 }
+
+installPreferences();
 
 // The app always starts at its entry page, so reopen what was open last.
 const remembered = lastPage();

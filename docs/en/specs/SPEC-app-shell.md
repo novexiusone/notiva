@@ -65,6 +65,7 @@ src/                      → React app
   components/ui/          → shadcn/ui components (generated, edited in place)
   lib/commands.ts         → the only place that calls `invoke`
   lib/i18n.ts             → i18next setup
+  lib/preferences.ts      → theme and language of this device
   lib/utils.ts            → `cn` for merging class names
   locales/en.json, de.json
   styles/globals.css      → Tailwind import and theme variables
@@ -83,8 +84,23 @@ Tests live next to the code they test (`Sidebar.test.tsx`, `#[cfg(test)]` module
 ## Design
 
 - Background `#0F0F0F` (dark) and `#F2F2F2` (light). Sidebar, hover, card and border colours are derived from the background and defined as CSS variables in `globals.css`.
-- The colour scheme follows the system through `prefers-color-scheme` and reacts to changes while the app is running. There is no manual switch yet.
+- The theme is System (default), Light or Dark, chosen in the settings. `src/lib/preferences.ts` sets `data-theme` on `<html>` to the resolved scheme; the dark values in `globals.css` and Tailwind's `dark:` variant key off that attribute, not off the media query. System follows `prefers-color-scheme` live. The native window follows the choice through `setTheme` (`core:window:allow-set-theme`), so the macOS window buttons and the Windows and Linux title bars match.
 - Left sidebar, top to bottom: search (shows `⌘K`), home, page tree placeholder, settings at the bottom.
+
+## Settings
+
+The settings entry opens a large dialog like Notion's: a list of sections on the left, grouped under headings, and the open section on the right with a title, a short description and its options in groups separated by a rule. Each option is a row with a label and a description on the left and the control on the right.
+
+For 1.0.0 there is one section, **Preferences** (#236):
+
+- **Appearance**: Theme, with System, Light and Dark.
+- **Language**: Language, with System, English and Deutsch. Each language is named in itself.
+- **Data**: Export all pages as Markdown (moved here from the settings menu).
+
+Preferences belong to the device and live in local storage (`notiva.theme`, `notiva.language`; nothing stored means System). They apply at once, before the first render on start.
+
+After 1.0.0 the list grows: profiles, which are separate workspaces each with their own pages and settings (#237), a Profile section with icon packs (#136), import and export (#24) and customization with custom themes (#122), and a Features section with Notiva AI, Connections, Notiva MCP and Cloud (#238).
+
 - Main area: content column with a narrow reading width (max 720 px), large title.
 - Subtle borders instead of shadows, small radii, hardly any accent colour.
 - Lucide icons at 16 px in the sidebar and 20 px in toolbars, same stroke width everywhere. No emojis as icons.
@@ -174,6 +190,7 @@ pub fn app_info(app: tauri::AppHandle) -> AppInfo {
 - [ ] Background is `#0F0F0F` in dark and `#F2F2F2` in light mode; switching the system setting switches the app (#8)
 - [ ] The sidebar shows search, home, a page tree placeholder and settings at the bottom (#8)
 - [ ] With the system language set to German the UI is German, otherwise English (#8)
+- [ ] The settings dialog switches the theme between System, Light and Dark and the language between System, English and Deutsch, at once and kept after a restart (#236)
 - [ ] The CI workflow runs frontend and Rust checks on every pull request (#9)
 - [ ] The frontend and Rust checks pass on macOS, Windows and Linux, and a release builds a bundle for each (#140)
 
