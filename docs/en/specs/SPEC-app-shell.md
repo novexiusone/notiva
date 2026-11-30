@@ -84,7 +84,7 @@ Tests live next to the code they test (`Sidebar.test.tsx`, `#[cfg(test)]` module
 ## Design
 
 - Background `#0F0F0F` (dark) and `#F2F2F2` (light). Sidebar, hover, card and border colours are derived from the background and defined as CSS variables in `globals.css`.
-- The theme is System (default), Light or Dark, chosen in the settings. `src/lib/preferences.ts` sets `data-theme` on `<html>` to the resolved scheme; the dark values in `globals.css` and Tailwind's `dark:` variant key off that attribute, not off the media query. System follows `prefers-color-scheme` live. The native window follows the choice through `setTheme` (`core:window:allow-set-theme`), so the macOS window buttons and the Windows and Linux title bars match.
+- The theme is System (default), Light or Dark, chosen in the settings. `src/lib/preferences.ts` sets `data-theme` on `<html>` to the resolved scheme; the dark values in `globals.css` and Tailwind's `dark:` variant key off that attribute, not off the media query. System follows `prefers-color-scheme` live. So a dark theme does not flash light on start, `public/theme.js`, a classic script in the `<head>` of `index.html` (the CSP blocks inline scripts), sets `data-theme` before the first paint. The native window follows the choice through `setTheme` (`core:window:allow-set-theme`), so the macOS window buttons and the Windows and Linux title bars match.
 - Left sidebar, top to bottom: search (shows `⌘K`), home, page tree placeholder, settings at the bottom.
 
 ## Settings
