@@ -330,7 +330,6 @@
   },
   "export": {
     "page": "Als Markdown exportieren …",
-    "all": "Alle Seiten exportieren …",
     "chooseFolder": "Zielordner für den Export wählen",
     "done_one": "{{count}} Seite nach {{directory}} exportiert",
     "done_other": "{{count}} Seiten nach {{directory}} exportiert",
@@ -357,5 +356,32 @@
     "restarting": "Installiert. Notiva startet neu …",
     "failed": "Das Update ist fehlgeschlagen: {{message}}",
     "autoCheck": "Automatisch nach Updates suchen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "sections": "Bereiche der Einstellungen",
+    "groups": {
+      "app": "App"
+    },
+    "preferences": {
+      "title": "Präferenzen",
+      "description": "Lege fest, wie Notiva auf diesem Gerät aussieht und sich verhält",
+      "appearance": "Darstellung",
+      "theme": "Design",
+      "themeDescription": "Wähle ein Design für Notiva auf diesem Gerät",
+      "themes": {
+        "system": "System",
+        "light": "Hell",
+        "dark": "Dunkel"
+      },
+      "system": "System",
+      "languageGroup": "Sprache",
+      "language": "Sprache",
+      "languageDescription": "Wähle die Sprache von Notiva",
+      "data": "Daten",
+      "exportAll": "Alle Seiten exportieren",
+      "export": "Exportieren…",
+      "exportDescription": "Alle Seiten als Markdown in einen Ordner speichern"
+    }
   }
 }

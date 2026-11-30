@@ -1388,6 +1388,10 @@ export function installFakeBackend({
       case 'search':
         return search(pages, blocks, args.query as string);
 
+      // The native window follows the theme chosen in the settings.
+      case 'plugin:window|set_theme':
+        return null;
+
       // The updater: `notiva.fake.update` set to a version offers that version,
       // `fail` as well makes the download fail.
       case 'plugin:updater|check': {

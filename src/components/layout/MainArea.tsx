@@ -24,7 +24,7 @@ export function MainArea({
         data-tauri-drag-region
         className={cn(
           'flex h-11 shrink-0 items-center',
-          sidebarCollapsed && isMacOS() && 'pl-[78px]',
+          sidebarCollapsed && isMacOS() && 'pl-[84px]',
           !isMacOS() && 'pl-2',
         )}
       >

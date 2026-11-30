@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { check, type Update } from '@tauri-apps/plugin-updater';
 
@@ -261,6 +262,21 @@ export const commands = {
   checkForUpdate: (): Promise<AvailableUpdate | null> => check(),
   /** Restarts the app, after an update was installed. */
   relaunch: () => relaunch(),
+  /**
+   * Sets the theme of the native window, `null` to follow the system. Outside
+   * Tauri (tests, the fake backend in a browser) there is no window to set.
+   */
+  setWindowTheme: (theme: 'light' | 'dark' | null) => {
+    try {
+      getCurrentWindow()
+        .setTheme(theme)
+        .catch(() => {
+          // A window that cannot change its theme keeps the system's.
+        });
+    } catch {
+      // Not running inside Tauri.
+    }
+  },
 
   listPages: () => invoke<Page[]>('list_pages'),
   createPage: (parentId: string | null) => invoke<Page>('create_page', { parentId }),
