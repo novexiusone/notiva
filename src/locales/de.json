@@ -342,5 +342,20 @@
     "markdown": "Markdown",
     "run": "Exportieren",
     "close": "Schließen"
+  },
+  "updates": {
+    "available": "Update verfügbar",
+    "ready": "Notiva {{version}} kann installiert werden.",
+    "view": "Update ansehen",
+    "later": "Später",
+    "versions": "Notiva {{version}} ist verfügbar. Du hast {{current}}.",
+    "notes": "Neuerungen",
+    "install": "Installieren und neu starten",
+    "retry": "Erneut versuchen",
+    "downloading": "Update wird geladen …",
+    "downloadingPercent": "Update wird geladen … {{percent}} %",
+    "restarting": "Installiert. Notiva startet neu …",
+    "failed": "Das Update ist fehlgeschlagen: {{message}}",
+    "autoCheck": "Automatisch nach Updates suchen"
   }
 }

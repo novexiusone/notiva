@@ -13,6 +13,7 @@ import {
 import { useExport } from '@/features/export/useExport';
 import { Favourites } from '@/features/pages/Favourites';
 import { PageTree } from '@/features/pages/PageTree';
+import { UpdateNotice } from '@/features/updates/UpdateNotice';
 import { commands } from '@/lib/commands';
 import { isMacOS, shortcutLabel } from '@/lib/platform';
 
@@ -48,6 +49,7 @@ export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle
       <Favourites />
       <PageTree />
 
+      <UpdateNotice />
       <footer className="flex items-center gap-2 border-t p-2">
         <div className="min-w-0 flex-1">
           <DropdownMenu>
