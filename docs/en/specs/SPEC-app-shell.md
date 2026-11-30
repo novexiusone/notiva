@@ -121,8 +121,18 @@ The app builds and runs on macOS, Windows and Linux (#140). What differs per pla
 - `tauri.conf.json` holds what is shared. The bundle targets differ per platform, so they live in `tauri.macos.conf.json`, `tauri.windows.conf.json` and `tauri.linux.conf.json`, which Tauri merges over the shared file on the matching platform. The overlay title bar options (`titleBarStyle`, `hiddenTitle`) are macOS-only and ignored elsewhere, so Windows and Linux windows keep their native title bar and window controls. The top spacing in the sidebar and main area (kept for the macOS window buttons) is not yet platform-aware; that is the UI part of #140.
 - Stored image URLs are always the canonical `notiva-image://localhost/<name>`; they are portable between platforms. WebView2 cannot load a custom scheme directly and serves it as `http://notiva-image.localhost/<name>`, so the frontend converts a stored URL with `convertFileSrc(name, 'notiva-image')` before it is rendered, and the content security policy allows both forms.
 - Paths are built with `Path::join`, never by string concatenation; the app data directory comes from Tauri. File and folder names written by the app (export) must be valid on every file system: no reserved characters, no names Windows reserves (`CON`, `NUL`, `COM1`, ...), no trailing dot or space, unique without regard to case.
-- Builds are unsigned on every platform until #27: macOS Gatekeeper and Windows SmartScreen warn on first start.
+- Builds are unsigned on every platform until #223: macOS Gatekeeper and Windows SmartScreen warn on first start.
 - Not testable on a developer's Mac: the Windows and Linux builds are verified by the CI matrix only.
+
+## Updates
+
+The app updates itself from GitHub Releases through the Tauri updater (#171).
+
+- **Feed:** `https://github.com/novexiusone/notiva/releases/latest/download/latest.json`. GitHub's latest release is never a draft or a prerelease, so those are never offered. The updater offers a release only when its version is newer than the installed one.
+- **Signatures:** every update is signed with the updater key; the app checks it against `plugins.updater.pubkey` in `tauri.conf.json` before installing. This is the Tauri updater signature, separate from code signing (#223). The private key lives only in the repository secret `TAURI_SIGNING_PRIVATE_KEY` (with `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`), never in the repository.
+- **Artifacts:** `bundle.yml` builds with `createUpdaterArtifacts` and attaches the signed updates: `Notiva.app.tar.gz` (macOS, Apple silicon), the NSIS installer (Windows, installed in passive mode) and the AppImage (Linux). The `.deb` is not updated in place. A last job writes `latest.json` from the uploaded `.sig` files. Without the secret the installers are still built, but no feed is published.
+- **Checks:** a few seconds after start and every six hours while the app is open, unless "Check for updates automatically" is off (`notiva.updates.autoCheck` in local storage; on by default). A background check that fails (offline, no feed) stays quiet.
+- **UI:** a found update shows a notice in the bottom left corner of the sidebar, or in the same corner when the sidebar is hidden. "View update" opens a dialog with the new and the installed version, the release notes, the automatic-check checkbox, "Later" and "Install and restart". Installing shows the download progress, then restarts the app. A failure is shown in the dialog and can be retried; the running app is not touched. "Later" hides the notice until a newer version turns up.
 
 ## Code style
 
@@ -192,6 +202,7 @@ pub fn app_info(app: tauri::AppHandle) -> AppInfo {
 - [ ] With the system language set to German the UI is German, otherwise English (#8)
 - [ ] The settings dialog switches the theme between System, Light and Dark and the language between System, English and Deutsch, at once and kept after a restart (#236)
 - [ ] The CI workflow runs frontend and Rust checks on every pull request (#9)
+- [ ] A newer stable release is offered in the corner of the sidebar, installed after its signature is checked, and the app restarts into it (#171)
 - [ ] The frontend and Rust checks pass on macOS, Windows and Linux, and a release builds a bundle for each (#140)
 
 ## Open questions

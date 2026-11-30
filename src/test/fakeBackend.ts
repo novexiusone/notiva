@@ -1392,6 +1392,29 @@ export function installFakeBackend({
       case 'plugin:window|set_theme':
         return null;
 
+      // The updater: `notiva.fake.update` set to a version offers that version;
+      // `notiva.fake.updateFails` set as well makes the download fail.
+      case 'plugin:updater|check': {
+        const version = window.localStorage.getItem('notiva.fake.update');
+        if (version === null) return null;
+        return {
+          rid: 1,
+          currentVersion: '0.0.0-fake',
+          version,
+          date: '2026-12-01 10:00:00.0 +00:00:00',
+          body: '### Features\n\n* a new thing',
+          rawJson: {},
+        };
+      }
+      case 'plugin:updater|download_and_install':
+        if (window.localStorage.getItem('notiva.fake.updateFails') !== null) {
+          return fail('internal', 'the signature does not match');
+        }
+        return null;
+      case 'plugin:process|restart':
+        window.localStorage.setItem('notiva.fake.restarted', 'true');
+        return null;
+
       // The system folder dialog of the dialog plugin.
       case 'plugin:dialog|open':
         return window.localStorage.getItem('notiva.fake.dialog') === 'cancel'

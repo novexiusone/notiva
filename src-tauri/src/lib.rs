@@ -27,6 +27,10 @@ pub fn run() {
     tauri::Builder::default()
         // The folder dialog for exports.
         .plugin(tauri_plugin_dialog::init())
+        // Checks GitHub Releases for a newer signed version and installs it.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // Restarts the app after an update was installed.
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             let data = app.path().app_data_dir()?;
             // A restore that was prepared is applied before the database opens.

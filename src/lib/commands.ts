@@ -1,7 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { relaunch } from '@tauri-apps/plugin-process';
+import { check, type Update } from '@tauri-apps/plugin-updater';
 
 export type AppInfo = { name: string; version: string };
+
+/** A newer release the updater found; it downloads, verifies and installs itself. */
+export type AvailableUpdate = Update;
 
 /** `content` locks the page itself, `all` also a database's rows, cells, properties and views. */
 export type PageLock = 'none' | 'content' | 'all';
@@ -253,6 +258,10 @@ export type PageVersion = {
 export const commands = {
   appInfo: () => invoke<AppInfo>('app_info'),
 
+  /** Asks the release feed for a newer version; `null` when this one is current. */
+  checkForUpdate: (): Promise<AvailableUpdate | null> => check(),
+  /** Restarts the app, after an update was installed. */
+  relaunch: () => relaunch(),
   /**
    * Sets the theme of the native window, `null` to follow the system. Outside
    * Tauri (tests, the fake backend in a browser) there is no window to set.

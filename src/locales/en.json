@@ -342,6 +342,21 @@
     "run": "Export",
     "close": "Close"
   },
+  "updates": {
+    "available": "Update available",
+    "ready": "Notiva {{version}} is ready to install.",
+    "view": "View update",
+    "later": "Later",
+    "versions": "Notiva {{version}} is available. You have {{current}}.",
+    "notes": "What's new",
+    "install": "Install and restart",
+    "retry": "Try again",
+    "downloading": "Downloading the update…",
+    "downloadingPercent": "Downloading the update… {{percent}} %",
+    "restarting": "Installed. Notiva restarts…",
+    "failed": "The update failed: {{message}}",
+    "autoCheck": "Check for updates automatically"
+  },
   "settings": {
     "title": "Settings",
     "sections": "Settings sections",
