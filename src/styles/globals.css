@@ -5,15 +5,15 @@
 /* BlockNote's shadcn components bring their own utility classes. */
 @source '../../node_modules/@blocknote/shadcn';
 
-/* Dark mode follows the system colour scheme. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Dark mode is the scheme set on <html> from the theme in the settings (System, Light or Dark). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
  * Only the background and the foreground are fixed per colour scheme.
  * Every other surface is a step from the background towards the foreground.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --background: #f2f2f2;
   --foreground: #1a1a1a;
@@ -113,26 +113,26 @@
   );
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f0f0f;
-    --foreground: #ededed;
-    --destructive: #e5534b;
-    --favorite: oklch(0.82 0.15 85);
+:root[data-theme='dark'] {
+  color-scheme: dark;
 
-    --card: color-mix(in oklab, var(--background), white 3%);
-    --popover: color-mix(in oklab, var(--background), white 5%);
+  --background: #0f0f0f;
+  --foreground: #ededed;
+  --destructive: #e5534b;
+  --favorite: oklch(0.82 0.15 85);
 
-    /* On a dark background the steps have to be larger to be seen at all. */
-    --muted: color-mix(in oklab, var(--background), var(--foreground) 9%);
-    --accent: color-mix(in oklab, var(--background), var(--foreground) 12%);
-    --border: color-mix(in oklab, var(--background), var(--foreground) 14%);
-    --input: color-mix(in oklab, var(--background), var(--foreground) 18%);
+  --card: color-mix(in oklab, var(--background), white 3%);
+  --popover: color-mix(in oklab, var(--background), white 5%);
 
-    --select-tint: 30%;
-    --select-ink: 35%;
-    --select-gray: color-mix(in oklab, var(--background), var(--foreground) 16%);
-  }
+  /* On a dark background the steps have to be larger to be seen at all. */
+  --muted: color-mix(in oklab, var(--background), var(--foreground) 9%);
+  --accent: color-mix(in oklab, var(--background), var(--foreground) 12%);
+  --border: color-mix(in oklab, var(--background), var(--foreground) 14%);
+  --input: color-mix(in oklab, var(--background), var(--foreground) 18%);
+
+  --select-tint: 30%;
+  --select-ink: 35%;
+  --select-gray: color-mix(in oklab, var(--background), var(--foreground) 16%);
 }
 
 @theme inline {

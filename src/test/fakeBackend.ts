@@ -1388,6 +1388,10 @@ export function installFakeBackend({
       case 'search':
         return search(pages, blocks, args.query as string);
 
+      // The native window follows the theme chosen in the settings.
+      case 'plugin:window|set_theme':
+        return null;
+
       // The system folder dialog of the dialog plugin.
       case 'plugin:dialog|open':
         return window.localStorage.getItem('notiva.fake.dialog') === 'cancel'
