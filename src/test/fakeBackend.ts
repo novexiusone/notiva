@@ -1392,8 +1392,8 @@ export function installFakeBackend({
       case 'plugin:window|set_theme':
         return null;
 
-      // The updater: `notiva.fake.update` set to a version offers that version,
-      // `fail` as well makes the download fail.
+      // The updater: `notiva.fake.update` set to a version offers that version;
+      // `notiva.fake.updateFails` set as well makes the download fail.
       case 'plugin:updater|check': {
         const version = window.localStorage.getItem('notiva.fake.update');
         if (version === null) return null;
