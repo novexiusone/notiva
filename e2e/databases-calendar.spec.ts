@@ -86,6 +86,8 @@ async function seed(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // The calendar opens on the current month and the rows are in November 2026.
+  await page.clock.setFixedTime(new Date('2026-11-15T12:00:00'));
   await seed(page);
 });
 
