@@ -13,11 +13,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decides which of the checks below a pull request needs, from the files it
+  # changes. A job that is skipped counts as passed for the ruleset, so the
+  # required checks keep their names. When unsure, everything runs.
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          frontend=false
+          rust=false
+          if [ "$EVENT" != pull_request ]; then
+            # A push to main always runs everything.
+            frontend=true
+            rust=true
+          else
+            while IFS= read -r file; do
+              case "$file" in
+                docs/* | *.md | LICENSE) ;;
+                src-tauri/*) rust=true ;;
+                src/* | e2e/* | public/* | index.html) frontend=true ;;
+                *) frontend=true; rust=true ;;
+              esac
+            done < <(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          fi
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+          echo "rust=$rust" >> "$GITHUB_OUTPUT"
+          echo "frontend=$frontend rust=$rust"
+
   frontend:
     name: frontend
+    needs: changes
+    # Skipped when the pull request does not touch the frontend. If the
+    # detection itself failed, the job still runs and fails on its first step.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.frontend == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - run: test "${{ needs.changes.result }}" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -33,9 +78,14 @@ jobs:
 
   e2e:
     name: e2e
+    needs: changes
+    # Skipped when the pull request does not touch the frontend. If the
+    # detection itself failed, the job still runs and fails on its first step.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.frontend == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - run: test "${{ needs.changes.result }}" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -54,6 +104,8 @@ jobs:
 
   rust-matrix:
     name: rust (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -89,12 +141,19 @@ jobs:
       - run: cargo test --manifest-path src-tauri/Cargo.toml
 
   # The ruleset requires the check "rust" by name. This job reports it once
-  # every platform of the matrix has finished.
+  # every platform of the matrix has finished, or when the matrix was skipped
+  # because the pull request does not touch the Rust side.
   rust:
     name: rust
-    needs: rust-matrix
+    needs: [changes, rust-matrix]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      CHANGES: ${{ needs.changes.result }}
+      RUST: ${{ needs.changes.outputs.rust }}
+      MATRIX: ${{ needs.rust-matrix.result }}
     steps:
-      - run: test "${{ needs.rust-matrix.result }}" = success
+      - run: |
+          test "$CHANGES" = success
+          if [ "$RUST" = true ]; then test "$MATRIX" = success; else test "$MATRIX" = skipped; fi
