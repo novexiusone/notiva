@@ -22,6 +22,7 @@ The repository enforces the agreed workflow itself instead of relying on discipl
 - `frontend` and `rust` run on a matrix of `macos-latest`, `windows-latest` and `ubuntu-latest` (#140). On Linux the Tauri system libraries (WebKitGTK 4.1 and friends) are installed first. `fail-fast` is off, so one platform failing does not hide the others.
 - The ruleset requires the checks `frontend`, `rust` and `e2e` by name. A matrix job is named `frontend (<os>)`, so one small job per check, called exactly `frontend` or `rust`, waits for the whole matrix and fails when any platform failed. It is what the ruleset sees.
 - `e2e` (Playwright WebKit against the fake backend) runs once, on Linux: it does not exercise the host system, and one run is the cheapest.
+- A first job, `changes`, lists the files of a pull request and decides what it needs. Only documentation (`docs/`, `*.md`) needs no check. Changes in `src/`, `e2e/`, `public/` or `index.html` run `frontend` and `e2e`, changes in `src-tauri/` run the `rust` matrix, and anything else, such as `package.json`, the lockfile or `.github/`, runs everything. A job that is skipped counts as passed for the ruleset, so the required checks keep their names. If the detection itself fails, `frontend` and `e2e` fail on their first step and `rust` fails too, so a broken filter never lets a pull request through. A push to `main` always runs everything.
 - `.gitattributes` fixes line endings to LF, so formatting checks give the same result on Windows.
 
 ## Workflow
