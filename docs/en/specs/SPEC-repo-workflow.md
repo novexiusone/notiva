@@ -22,6 +22,7 @@ The repository enforces the agreed workflow itself instead of relying on discipl
 - `frontend` and `rust` run on a matrix of `macos-latest`, `windows-latest` and `ubuntu-latest` (#140). On Linux the Tauri system libraries (WebKitGTK 4.1 and friends) are installed first. `fail-fast` is off, so one platform failing does not hide the others.
 - The ruleset requires the checks `frontend`, `rust` and `e2e` by name. A matrix job is named `frontend (<os>)`, so one small job per check, called exactly `frontend` or `rust`, waits for the whole matrix and fails when any platform failed. It is what the ruleset sees.
 - `e2e` (Playwright WebKit against the fake backend) runs once, on Linux: it does not exercise the host system, and one run is the cheapest.
+- Dependabot checks GitHub Actions, npm and Cargo weekly (`.github/dependabot.yml`). Minor and patch updates of one ecosystem arrive together in a single pull request, so a week brings at most three of them instead of one per package. A major update stays its own pull request, because it is the one that can break something and should be read on its own.
 - `.gitattributes` fixes line endings to LF, so formatting checks give the same result on Windows.
 
 ## Workflow
