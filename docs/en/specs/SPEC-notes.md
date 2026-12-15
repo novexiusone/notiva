@@ -2,9 +2,32 @@
 
 ## Objective
 
-Besides its pages, Notiva can work with a folder of plain Markdown files that the user already has: a notes folder. The user chooses one directory; its `.md` files are listed, read, created, edited, renamed and deleted as ordinary files. They are not pages: the database never stores their content, and no file is imported, converted or indexed. This module is the backend only; the top bar that uses it is #133.
+Notes are quick, typed notes (a reference, a log entry, an idea) that link to each other and to pages. They live in the database like every page, so they can be linked, searched, indexed for the built-in AI and an MCP server, and exported. Markdown files are what export writes and import reads, not the original (#244).
+
+## Decisions
+
+| Decision                                                                      | Why                                                                                                                                                         |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A note is a row of a built-in database "Notes"                                | Rows are pages: they get the editor, links by id, backlinks, search and export without new code. The user can add properties and views like in any database |
+| Type and date are properties, never part of the title                         | Prefixes like `[REF] - 30112026 - Name` end up in every link. The title stays a plain name                                                                  |
+| Notes are stored in the database, not in a folder of files                    | Indexing, `@` links and AI need them there. Files as the original would need a watcher, rename detection and conflict handling on three platforms           |
+| Markdown folders are imported, not mirrored                                   | An Obsidian vault comes in once (#247); export writes plain files again. Nothing is locked in                                                               |
+| Earlier version: a user-chosen folder of plain files, never stored or indexed | Superseded by #244. Its backend stays as the reader for the import                                                                                          |
 
 ## Behaviour
+
+- **The Notes database.** The first time the user opens Notes from the top bar (#133), Notiva creates the database "Notes" and remembers its id. It is an ordinary database. It starts with two properties: `Type`, a select with the options Reference, Log and Idea, and `Created`, a date set to today when a note is created. Opening Notes again opens that database; if the user deleted it, a new one is created (#245).
+- **Titles.** A note's title is only its name. Two notes may have the same title; links point at ids, and the picker shows the type and date next to equal titles.
+- **Linking.** `[[` and `@` open the same picker and insert the same link (#246). The link stores the note's id and shows its current title.
+- **Tags.** Free tags come with a multi-select property (#248); `Type` answers what kind of note it is, tags what it is about.
+- **Index.** Notes are found by full-text search like every row. A semantic index for AI and MCP is #249.
+- **Export.** Notes are exported like the rows of any database (`SPEC-export.md`).
+
+## The folder reader
+
+The rest of this spec describes the backend for a user-chosen folder of plain Markdown files, built before #244. It stays as the reader for the import (#247): listing and reading files with full path safety. Creating, saving, renaming and deleting files go away with the import, and so does the top bar entry for the folder.
+
+### Folder behaviour
 
 - **Choosing the folder.** The user picks one directory with the system's folder dialog (`tauri-plugin-dialog`, frontend side). `set_notes_folder` checks that it is a readable directory and remembers it. There is at most one notes folder. `clear_notes_folder` forgets it and touches no file.
 - **Remembering.** The choice is stored in the app's settings file `settings.json` in the app data directory, next to the database and never inside it. If the remembered directory no longer exists, `get_notes_folder` reports no folder; the setting is kept, so a directory on a drive that is unmounted for a while comes back by itself.
@@ -90,12 +113,12 @@ src/test/fakeBackend.ts → in-memory notes folder
 
 ## Boundaries
 
-- **Always:** Resolve and check every path before touching the disk. Write atomically.
-- **Ask first:** Moving to the OS trash (new crate), recursive folders, other file types.
-- **Never:** Store note content in the database. Touch anything outside the notes folder. Return absolute paths of files to the frontend.
+- **Always:** Store notes in the database as rows of the Notes database. Resolve and check every path before touching the disk.
+- **Ask first:** Changing the default properties of the Notes database, other file types for the import.
+- **Never:** Put the type or the date into a note's title. Change, move or delete the user's files during an import. Touch anything outside the chosen folder. Return absolute paths of files to the frontend.
 
 ## Open questions
 
-- Delete to the OS trash once a small, vetted crate is chosen; `confirm` can then be dropped.
-- Watching the folder for changes instead of checking at read and save time.
-- Creating and renaming subfolders.
+- Export of notes: properties as YAML frontmatter instead of the `*` list, so an exported folder opens in Obsidian with its properties and imports again unchanged.
+- Import: what subfolders become (a property, or pages above the notes).
+- `@` for dates and people as well, as in Notion.
