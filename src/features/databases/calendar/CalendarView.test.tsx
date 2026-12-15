@@ -48,6 +48,16 @@ function seed(config: ViewConfig = calendar) {
 }
 
 describe('CalendarView', () => {
+  // The calendar opens on the current month and the seeded rows are in
+  // November 2026, so the date is pinned. Timers keep running for `waitFor`.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-15T12:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('shows a localized month with dated rows and the number left without a date', async () => {
     renderApp(seed());
 
