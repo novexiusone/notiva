@@ -81,6 +81,10 @@ export function useBlockSelection(editor: Editor, wrapper: RefObject<HTMLElement
     let stoppedAt = 0;
     let start = { x: 0, y: 0 };
     let marquee: HTMLDivElement | null = null;
+    /** The blocks under the rectangle right now. */
+    let touched: string[] = [];
+    /** The blocks of the last drag, while they are still the selection. */
+    let picked: string[] = [];
 
     const fromSelection = () => {
       const view = editor._tiptapEditor.view;
@@ -94,6 +98,7 @@ export function useBlockSelection(editor: Editor, wrapper: RefObject<HTMLElement
     const unsubscribe = editor.onSelectionChange(() => {
       // The selection the drag itself sets is already shown.
       if (dragging || Date.now() - stoppedAt < 150) return;
+      picked = [];
       setIds(fromSelection());
     });
 
@@ -116,15 +121,36 @@ export function useBlockSelection(editor: Editor, wrapper: RefObject<HTMLElement
         const rect = block.getBoundingClientRect();
         return rect.bottom >= box.top && rect.top <= box.bottom;
       });
-      setIds(hit.map((block) => block.dataset.id ?? ''));
-      const first = hit[0]?.dataset.id;
-      const last = hit.at(-1)?.dataset.id;
+      touched = hit.map((block) => block.dataset.id ?? '');
+      setIds(touched);
+      const first = touched[0];
+      const last = touched.at(-1);
       // One block has no range to select; it is shown selected all the same.
       if (first && last && first !== last) editor.setSelection(first, last);
     };
 
+    /** A single block has no range between blocks, so the block itself is selected. */
+    const selectAlone = (id: string) => {
+      const tiptap = editor._tiptapEditor;
+      tiptap.state.doc.descendants((node, position) => {
+        if (node.attrs.id !== id) return true;
+        tiptap.commands.setNodeSelection(position);
+        return false;
+      });
+    };
+
     const stop = () => {
-      if (dragging) stoppedAt = Date.now();
+      if (dragging) {
+        stoppedAt = Date.now();
+        picked = editor.isEditable ? touched : [];
+        const [first] = touched;
+        // With the focus, Backspace and copy act on the selected blocks.
+        if (first && editor.isEditable) {
+          if (touched.length === 1) selectAlone(first);
+          editor._tiptapEditor.view.focus();
+        }
+      }
+      touched = [];
       dragging = false;
       marquee?.remove();
       marquee = null;
@@ -133,8 +159,20 @@ export function useBlockSelection(editor: Editor, wrapper: RefObject<HTMLElement
       document.removeEventListener('pointercancel', stop);
     };
 
+    // Blocks picked by dragging go as a whole, without an empty line left behind.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Backspace' && event.key !== 'Delete') return;
+      if (picked.length === 0 || !editor.domElement?.contains(event.target as Node)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      editor.removeBlocks(picked);
+      picked = [];
+      setIds([]);
+    };
+
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0 || !(event.target instanceof Element)) return;
+      picked = [];
       // The block handle: its block is shown selected while the handle's menu is open.
       const handle = event.target.closest('.bn-side-menu [draggable="true"]');
       const root = editor.domElement;
@@ -169,9 +207,11 @@ export function useBlockSelection(editor: Editor, wrapper: RefObject<HTMLElement
     };
 
     document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKeyDown, true);
     return () => {
       unsubscribe();
       document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKeyDown, true);
       stop();
     };
   }, [editor]);

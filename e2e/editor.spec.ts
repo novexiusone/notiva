@@ -200,6 +200,29 @@ test('a drag that starts beside the text selects the blocks it covers, in blue',
 
   await expect(page.locator('.bn-block-highlight')).toHaveCount(2);
 
+  await page.keyboard.press('Backspace');
+  await expect(block(page, 'paragraph')).toHaveText(['Three']);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(block(page, 'paragraph')).toHaveText(['One', 'Two', 'Three']);
+
+  // One block alone is deleted the same way.
+  await page.mouse.move(edge.x + edge.width + 20, first.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(edge.x + 40, first.y + first.height - 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('.bn-block-highlight')).toHaveCount(1);
+  await page.keyboard.press('Backspace');
+  await expect(block(page, 'paragraph')).toHaveText(['Two', 'Three']);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(block(page, 'paragraph')).toHaveText(['One', 'Two', 'Three']);
+
+  // Select again.
+  await page.mouse.move(edge.x + edge.width + 20, first.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(edge.x + 40, last.y + last.height - 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('.bn-block-highlight')).toHaveCount(2);
+
   // A click on empty space ends it.
   await page.mouse.click(edge.x + edge.width + 20, last.y + 200);
   await expect(page.locator('.bn-block-highlight')).toHaveCount(0);
