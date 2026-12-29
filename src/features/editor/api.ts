@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { pagesKey } from '@/features/pages/queryKeys';
 import { commands, type Block } from '@/lib/commands';
@@ -32,4 +32,31 @@ export function useSaveBlocks(pageId: string) {
     },
     [pageId, queryClient],
   );
+}
+
+const versionsKey = (pageId: string) => ['versions', pageId] as const;
+
+/** The stored states of a page, newest first. Saving adds to them, so they are read each time. */
+export function useVersions(pageId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: versionsKey(pageId),
+    queryFn: () => commands.listPageVersions(pageId),
+    staleTime: 0,
+    enabled,
+  });
+}
+
+/** Puts a stored state back. An open editor has to be created anew to show it. */
+export function useRestoreVersion(pageId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (versionId: string) => commands.restorePageVersion(pageId, versionId),
+    onSuccess: (blocks) => {
+      queryClient.setQueryData(blocksKey(pageId), blocks);
+      void queryClient.invalidateQueries({ queryKey: versionsKey(pageId) });
+      void queryClient.invalidateQueries({ queryKey: ['backlinks'] });
+      void queryClient.invalidateQueries({ queryKey: pagesKey });
+    },
+  });
 }

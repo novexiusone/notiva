@@ -390,5 +390,19 @@
       "export": "Exportieren…",
       "exportDescription": "Alle Seiten als Markdown in einen Ordner speichern"
     }
+  },
+  "versions": {
+    "menu": "Versionsverlauf",
+    "title": "Versionsverlauf",
+    "description": "Frühere Stände des Seiteninhalts. Beim Wiederherstellen bleibt der aktuelle Stand als Version erhalten.",
+    "close": "Schließen",
+    "none": "Es gibt noch keine früheren Versionen.",
+    "restore": "Wiederherstellen",
+    "noText": "Kein Text",
+    "blocks_one": "{{count}} Block",
+    "blocks_other": "{{count}} Blöcke",
+    "locked": "Entsperre die Seite, um eine Version wiederherzustellen.",
+    "failed": "Die Version konnte nicht wiederhergestellt werden.",
+    "loadFailed": "Die Versionen konnten nicht geladen werden."
   }
 }
