@@ -104,6 +104,14 @@ At the next start, before the database is opened, `apply_pending_restore` moves 
 - Scheduled backups are not encrypted (see Decisions).
 - Failures are not swallowed: they are kept in `backup_status` (`lastError` until the next success), sent as the `backup-failed` event and printed to stderr. A failed backup is retried at the next tick.
 
+## Settings section
+
+"Backups" in the settings, below Preferences:
+
+- **Schedule:** interval, how many scheduled backups are kept (3, 7, 14, 30) and the folder, with a folder dialog and a way back to the default. The last failure is shown until a backup succeeds.
+- **Back up now:** makes a manual backup; a passphrase, typed twice, encrypts it. It is not stored.
+- **Backups:** the files of the folder, newest first, with date, kind, size and whether they are encrypted. **Restore** asks first, and for the passphrase of an encrypted file. When the restore is prepared, the app offers to restart, which applies it.
+
 ## Commands
 
 | Command                                                   | Result                                                     |

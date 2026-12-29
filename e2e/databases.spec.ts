@@ -179,7 +179,7 @@ test('deleting a database asks first, names its rows and takes them along', asyn
 
   const dialog = page.getByRole('alertdialog');
   await expect(dialog).toContainText('Delete “Tasks”?');
-  await expect(dialog).toContainText('This also deletes 2 rows. This cannot be undone.');
+  await expect(dialog).toContainText('This also moves 2 rows to the trash');
   await dialog.getByRole('button', { name: 'Delete' }).click();
 
   await expect(treeRows(page)).toHaveText(['Keep me']);
@@ -212,7 +212,7 @@ test('deleting a page names the database below it as a subpage and its rows as r
   await page.getByRole('menuitem', { name: 'Delete' }).click();
 
   const dialog = page.getByRole('alertdialog');
-  await expect(dialog).toContainText('This also deletes 1 subpage and 1 row.');
+  await expect(dialog).toContainText('This also moves 1 subpage and 1 row to the trash');
   await dialog.getByRole('button', { name: 'Delete' }).click();
 
   await expect(page.getByText('No pages yet')).toBeVisible();

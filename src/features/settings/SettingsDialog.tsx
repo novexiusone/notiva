@@ -1,15 +1,10 @@
-import { ChevronDown, SlidersHorizontal, type LucideIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { Archive, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { BackupSection } from '@/features/backup/BackupSection';
 import { useExport } from '@/features/export/useExport';
+import { Choice, Group, Row } from '@/features/settings/parts';
 import { cn } from '@/lib/utils';
 import {
   setLanguagePreference,
@@ -20,11 +15,17 @@ import {
   type ThemePreference,
 } from '@/lib/preferences';
 
-type SectionId = 'preferences';
+type SectionId = 'preferences' | 'backups';
 
 /** The sections in the list on the left, in groups. Later sections slot in here. */
 const groups: { id: string; sections: { id: SectionId; icon: LucideIcon }[] }[] = [
-  { id: 'app', sections: [{ id: 'preferences', icon: SlidersHorizontal }] },
+  {
+    id: 'app',
+    sections: [
+      { id: 'preferences', icon: SlidersHorizontal },
+      { id: 'backups', icon: Archive },
+    ],
+  },
 ];
 
 /** The settings: a large dialog with the sections on the left and the open one on the right. */
@@ -70,7 +71,7 @@ export function SettingsDialog({
           ))}
         </nav>
         <div className="min-w-0 flex-1 overflow-y-auto">
-          {section === 'preferences' ? <PreferencesSection /> : null}
+          {section === 'preferences' ? <PreferencesSection /> : <BackupSection />}
         </div>
       </DialogContent>
     </Dialog>
@@ -141,69 +142,5 @@ function PreferencesSection() {
         </Row>
       </Group>
     </section>
-  );
-}
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h3 className="border-b pb-3 text-base font-medium">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function Row({
-  label,
-  description,
-  children,
-}: {
-  label: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-6">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm">{label}</span>
-        <span className="text-muted-foreground text-xs">{description}</span>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-/** A compact menu showing the current choice, like a select. */
-function Choice({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}) {
-  const current = options.find((option) => option.value === value);
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`${label}: ${current?.label ?? value}`}
-        className="hover:bg-accent flex h-7 shrink-0 items-center gap-1 rounded-md border px-2.5 text-sm"
-      >
-        {current?.label ?? value}
-        <ChevronDown size={14} aria-hidden className="text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-40">
-        <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
-          {options.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value}>
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

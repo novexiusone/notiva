@@ -2,7 +2,7 @@ import { de, en } from '@blocknote/core/locales';
 import { SuggestionMenuController, useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
 import '@blocknote/shadcn/style.css';
-import { useEffect, useImperativeHandle, useMemo, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@tanstack/react-router';
 import { useCreateDatabase } from '@/features/databases/api';
@@ -16,6 +16,7 @@ import {
 } from '@/features/editor/slashMenuItems';
 import { SlashMenuQueryContext } from '@/features/editor/slashMenuQuery';
 import { useAutosave } from '@/features/editor/useAutosave';
+import { useBlockSelection } from '@/features/editor/useBlockSelection';
 import { getPageLinkItems, type PageLinkItem } from '@/features/links/pageLinkItems';
 import { PageLinkMenu } from '@/features/links/PageLinkMenu';
 import { useCreatePage, usePages } from '@/features/pages/api';
@@ -98,6 +99,8 @@ function LoadedEditor({
         throw error;
       }
     },
+    // The pointer shows the block handle and the + from the gutter beside the text, too.
+    sideMenu: { hoverMargin: 96 },
     _tiptapOptions: {
       editorProps: {
         // Keys pressed inside an embedded database belong to the database. Without
@@ -129,6 +132,8 @@ function LoadedEditor({
     editor,
     autosave.flush,
   ]);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const highlights = useBlockSelection(editor, wrapper);
 
   // A block that was selected through its handle stays selected until the
   // selection moves; a click anywhere else on the page ends it too.
@@ -155,33 +160,43 @@ function LoadedEditor({
   return (
     <>
       <SlashMenuQueryContext.Provider value={slashQuery}>
-        <BlockNoteView
-          editor={editor}
-          theme={colorScheme}
-          slashMenu={false}
-          editable={!readOnly}
-          onChange={() => {
-            if (!readOnly) autosave.schedule(() => editor.document as unknown as Block[]);
-          }}
-        >
-          <SuggestionMenuController<(query: string) => Promise<SlashMenuItem[]>>
-            triggerCharacter="/"
-            suggestionMenuComponent={SlashMenu}
-            getItems={async (query) => {
-              setSlashQuery(query);
-              return getSlashMenuItems(editor, t, query, slashActions);
+        <div ref={wrapper} className="relative">
+          {highlights.map((box) => (
+            <div
+              key={box.id}
+              aria-hidden
+              className="bn-block-highlight"
+              style={{ top: box.top, left: box.left, width: box.width, height: box.height }}
+            />
+          ))}
+          <BlockNoteView
+            editor={editor}
+            theme={colorScheme}
+            slashMenu={false}
+            editable={!readOnly}
+            onChange={() => {
+              if (!readOnly) autosave.schedule(() => editor.document as unknown as Block[]);
             }}
-            onItemClick={(item) => item.onItemClick()}
-          />
-          <SuggestionMenuController<(query: string) => Promise<PageLinkItem[]>>
-            triggerCharacter="[["
-            suggestionMenuComponent={PageLinkMenu}
-            getItems={async (query) => getPageLinkItems(pages, query)}
-            onItemClick={(item) =>
-              editor.insertInlineContent([{ type: 'pageLink', props: { pageId: item.id } }, ' '])
-            }
-          />
-        </BlockNoteView>
+          >
+            <SuggestionMenuController<(query: string) => Promise<SlashMenuItem[]>>
+              triggerCharacter="/"
+              suggestionMenuComponent={SlashMenu}
+              getItems={async (query) => {
+                setSlashQuery(query);
+                return getSlashMenuItems(editor, t, query, slashActions);
+              }}
+              onItemClick={(item) => item.onItemClick()}
+            />
+            <SuggestionMenuController<(query: string) => Promise<PageLinkItem[]>>
+              triggerCharacter="[["
+              suggestionMenuComponent={PageLinkMenu}
+              getItems={async (query) => getPageLinkItems(pages, query)}
+              onItemClick={(item) =>
+                editor.insertInlineContent([{ type: 'pageLink', props: { pageId: item.id } }, ' '])
+              }
+            />
+          </BlockNoteView>
+        </div>
       </SlashMenuQueryContext.Provider>
       {insertError !== null ? (
         <p role="alert" className="text-destructive mt-4 text-sm">

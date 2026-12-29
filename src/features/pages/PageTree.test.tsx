@@ -93,7 +93,9 @@ describe('databases in the page tree', () => {
 
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveTextContent('Delete “Tasks”?');
-    expect(dialog).toHaveTextContent('This also deletes 2 rows. This cannot be undone.');
+    expect(dialog).toHaveTextContent(
+      'This also moves 2 rows to the trash, where you can restore them.',
+    );
 
     // The open page is one of the rows, so it goes too.
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
@@ -109,14 +111,18 @@ describe('databases in the page tree', () => {
     await user.click(within(await treeRow('Tasks')).getByRole('button', { name: 'Page actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     let dialog = await screen.findByRole('alertdialog');
-    expect(dialog).toHaveTextContent('This also deletes 1 row. This cannot be undone.');
+    expect(dialog).toHaveTextContent(
+      'This also moves 1 row to the trash, where you can restore it.',
+    );
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 
     await user.click(within(await treeRow('Empty')).getByRole('button', { name: 'Page actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     dialog = await screen.findByRole('alertdialog');
-    expect(dialog).toHaveTextContent('Delete “Empty”?This cannot be undone.');
+    expect(dialog).toHaveTextContent(
+      'Delete “Empty”?It moves to the trash, where you can restore it.',
+    );
   });
 
   it('names subpages and rows when a page with a database is deleted', async () => {
@@ -127,7 +133,7 @@ describe('databases in the page tree', () => {
 
     // The database and the page below a row are subpages; the rows are counted as rows.
     expect(await screen.findByRole('alertdialog')).toHaveTextContent(
-      'This also deletes 2 subpages and 2 rows. This cannot be undone.',
+      'This also moves 2 subpages and 2 rows to the trash, where you can restore them.',
     );
   });
 });

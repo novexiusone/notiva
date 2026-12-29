@@ -465,7 +465,7 @@ describe('a database page', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveTextContent('Delete “Write spec”?');
-    expect(dialog).toHaveTextContent('This cannot be undone.');
+    expect(dialog).toHaveTextContent('where you can restore it');
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
     await waitFor(async () => expect(await rowTitles()).toEqual(['Build it']));
