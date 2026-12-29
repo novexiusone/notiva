@@ -325,3 +325,20 @@ test('an earlier version of a page is restored from its history', async ({ page 
   await expect(panel).toBeHidden();
   await expect(editor).toHaveText('first');
 });
+
+test('a coloured icon survives a reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'New page' }).click();
+  const main = page.getByRole('main');
+  await main.getByRole('textbox', { name: 'Page title' }).fill('Plans');
+  await main.getByRole('button', { name: 'Add icon' }).click();
+  await page.getByRole('tab', { name: 'Icons' }).click();
+  await page.getByRole('button', { name: 'Icon colour' }).click();
+  await page.getByRole('button', { name: 'Red', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Heart', exact: true }).click();
+  const icon = main.getByRole('button', { name: 'Change icon' }).locator('svg');
+  await expect(icon).toHaveAttribute('style', /--icon-red/);
+
+  await page.reload();
+  await expect(icon).toHaveAttribute('style', /--icon-red/);
+});

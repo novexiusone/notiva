@@ -38,19 +38,15 @@ A page's content is the `editor` module's job; a database's table belongs to `da
 
 `delete_page` moves the page to the trash (`SPEC-trash.md`); it can be restored or deleted for good through the commands of that spec. The confirmation dialog says so.
 
-### Icon picker additions (proposed, #136)
-
-Not approved yet.
+### Icon picker additions (#136)
 
 **Skin tone.** A button with a hand, right of the emoji filter, opens the six tones: default, light, medium-light, medium, medium-dark, dark. The chosen tone applies to every emoji that has variants, in the grid and for the random button, and is remembered on the machine (`localStorage`). A page stores the character it got; changing the tone later changes no page. Emoji that combine two people are shown in one tone for both.
 
 **Icon colour.** A button with a dot, right of the icon filter, opens swatches (default, gray, brown, yellow, orange, green, blue, purple, pink, red), a custom colour and a switch "Ask every time". The colour applies to the icons in the grid and to the one that is picked, and is remembered on the machine. With the switch on, picking an icon opens the swatches and the choice there finishes it. Emoji have no colour. Choosing the current icon again in another colour recolours it.
 
-**Storage of the colour.** Proposed: in the icon string, `Rocket:red` or `Rocket:#ff8800`; without a suffix it is the default colour. Lucide names have only letters and digits, so the colon is unambiguous. No migration and no change to `update_appearance`; trash, backups and export carry it as they carry the icon today. Named colours follow the theme (light and dark), a custom colour is used as it is. A version of the app from before this change shows a coloured icon as its text.
+**Storage of the colour.** In the icon string, `Rocket:red` or `Rocket:#ff8800`; without a suffix it is the default colour. Lucide names have only letters and digits, so the colon is unambiguous. No migration and no change to `update_appearance`; trash, backups and export carry it as they carry the icon today. Named colours follow the theme (light and dark), a custom colour is used as it is. A version of the app from before this change shows a coloured icon as its text.
 
-The alternative is a field `icon_color` on the page: a migration and a third argument of `update_appearance`. Older versions would then show the icon without its colour.
-
-**Icon packs.** A dropdown above the icon filter chooses the pack that is shown and searched; its name is the button's text. Lucide is the only pack for now, so the dropdown has one entry. A pack is `{ id, name, categories, icons, render }`; Lucide icons stay stored by their bare name, a later pack stores `<pack>/<name>`. Adding own packs is not part of this.
+**Icon packs.** A dropdown above the icon filter chooses the pack that is shown and searched; its name is the button's text. Lucide is the only pack for now, so the dropdown has one entry. A pack is listed with an id and a name; Lucide icons stay stored by their bare name, a later pack stores `<pack>/<name>`. Adding own packs is not part of this.
 
 **Tests.** Unit: reading and writing the stored string, the tone of an emoji. Component: tone and colour are applied and remembered, "Ask every time". End-to-end: a coloured icon and a toned emoji survive a reload.
 

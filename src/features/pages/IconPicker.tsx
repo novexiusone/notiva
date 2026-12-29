@@ -25,17 +25,29 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
+  cssColor,
+  formatIcon,
   ICON_CATEGORIES,
   ICON_SET,
   iconLabel,
   lucideIcon,
+  parseIcon,
+  toned,
   type IconCategory,
 } from '@/features/pages/pageIcons';
+import { ColorButton, PackMenu, SkinToneButton, Swatches } from '@/features/pages/IconPickerMenus';
+import { useAskColor, useIconColor, useSkinTone } from '@/features/pages/pickerPreferences';
 import { useUpdateAppearance } from '@/features/pages/api';
 import type { Page } from '@/lib/commands';
 import { cn } from '@/lib/utils';
 
-type Emoji = { unicode: string; label: string; group: number; tags?: string[] };
+type Emoji = {
+  unicode: string;
+  label: string;
+  group: number;
+  tags?: string[];
+  skins?: { unicode: string; hexcode: string }[];
+};
 
 /** Emoji groups of emojibase in the order shown, with the icon of their button. */
 const GROUPS: { group: number; icon: LucideIcon }[] = [
@@ -119,6 +131,12 @@ export function IconPickerPanel({
   const scroller = useRef<HTMLDivElement>(null);
   const iconScroller = useRef<HTMLDivElement>(null);
   const query = filter.trim().toLowerCase();
+  const [tone, setTone] = useSkinTone();
+  const [color, setColor] = useIconColor();
+  const [ask, setAsk] = useAskColor();
+  /** The icon whose colour is being asked for. */
+  const [asking, setAsking] = useState<string | null>(null);
+  const currentName = current === null ? null : parseIcon(current).name;
 
   const choose = (icon: string | null) => {
     onChoose(icon);
@@ -164,6 +182,11 @@ export function IconPickerPanel({
           </button>
         ) : null}
       </div>
+      {tab === 'icons' ? (
+        <div className="flex px-1 pt-2">
+          <PackMenu />
+        </div>
+      ) : null}
       <div className="flex items-center gap-2 p-2">
         <div className="relative flex-1">
           <Search
@@ -180,6 +203,11 @@ export function IconPickerPanel({
             onChange={(event) => setFilter(event.currentTarget.value)}
           />
         </div>
+        {tab === 'emoji' ? (
+          <SkinToneButton tone={tone} onChange={setTone} />
+        ) : (
+          <ColorButton color={color} ask={ask} onChange={setColor} onAskChange={setAsk} />
+        )}
         <button
           type="button"
           aria-label={t('pages.picker.random')}
@@ -188,7 +216,7 @@ export function IconPickerPanel({
           className={cn(cell, 'text-muted-foreground size-8 border')}
           onClick={() => {
             const pick = emoji[Math.floor(Math.random() * emoji.length)];
-            if (pick) choose(pick.unicode);
+            if (pick) choose(toned(pick, tone));
           }}
         >
           <Shuffle size={15} aria-hidden />
@@ -213,9 +241,9 @@ export function IconPickerPanel({
                       title={entry.label}
                       aria-label={entry.label}
                       className={cn(cell, 'text-lg')}
-                      onClick={() => choose(entry.unicode)}
+                      onClick={() => choose(toned(entry, tone))}
                     >
-                      {entry.unicode}
+                      {toned(entry, tone)}
                     </button>
                   ))}
                 </div>
@@ -251,7 +279,33 @@ export function IconPickerPanel({
       </TabsContent>
 
       <TabsContent value="icons" className="m-0">
-        <div ref={iconScroller} className="h-64 overflow-y-auto px-2 pb-2">
+        {asking !== null ? (
+          <div className="flex flex-col gap-2 border-t p-3">
+            <p className="text-sm">{t('pages.picker.colorFor', { name: iconLabel(asking) })}</p>
+            <Swatches
+              color={color}
+              onChange={(next) => {
+                setColor(next);
+                // A custom colour is still being picked while the value changes.
+                if (next?.startsWith('#')) return;
+                choose(formatIcon(asking, next));
+              }}
+            />
+            {color?.startsWith('#') ? (
+              <button
+                type="button"
+                className="hover:bg-accent h-7 rounded-md border text-sm"
+                onClick={() => choose(formatIcon(asking, color))}
+              >
+                {t('pages.picker.use')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        <div
+          ref={iconScroller}
+          className={cn('h-64 overflow-y-auto px-2 pb-2', asking !== null && 'hidden')}
+        >
           {categories.map(({ category, names }) => (
             <section key={category} data-icon-group={category}>
               <h3 className="text-muted-foreground px-1 pt-2 pb-1 text-xs font-medium">
@@ -267,10 +321,14 @@ export function IconPickerPanel({
                       type="button"
                       title={iconLabel(name)}
                       aria-label={iconLabel(name)}
-                      className={cn(cell, current === name && 'bg-accent')}
-                      onClick={() => choose(name)}
+                      className={cn(cell, currentName === name && 'bg-accent')}
+                      onClick={() => (ask ? setAsking(name) : choose(formatIcon(name, color)))}
                     >
-                      <Icon size={18} aria-hidden />
+                      <Icon
+                        size={18}
+                        aria-hidden
+                        style={color === null ? undefined : { color: cssColor(color) }}
+                      />
                     </button>
                   );
                 })}
