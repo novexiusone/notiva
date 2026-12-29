@@ -214,10 +214,11 @@
  * colours and font, and its text lined up with the page title.
  */
 .bn-root.bn-container.bn-shadcn {
-  --bn-colors-editor-background: transparent;
-  --bn-colors-editor-text: var(--foreground);
-  --bn-colors-side-menu: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
-  --bn-font-family: inherit;
+  --bn-editor-background: transparent;
+  --bn-editor-color: var(--foreground);
+  --bn-side-menu-icon-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  --bn-root-font-family: inherit;
+  --bn-editor-font-family: inherit;
 }
 
 .bn-root.bn-container.bn-shadcn .bn-side-menu {
