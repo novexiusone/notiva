@@ -129,7 +129,10 @@
       "clear": "Clear",
       "searchOptions": "Search or create an option",
       "createOption": "Create “{{name}}”",
-      "noOptions": "No options yet"
+      "noOptions": "No options yet",
+      "searchRows": "Search rows",
+      "loadingRows": "Loading rows…",
+      "noRows": "No rows found"
     },
     "calendar": {
       "dateProperty": "Date property",
@@ -169,6 +172,7 @@
       "addProperty": "Add a property",
       "chooseType": "Type",
       "propertyName": "Property name",
+      "targetDatabase": "Target database",
       "add": "Add",
       "cancel": "Cancel",
       "deletePropertyTitle": "Delete “{{name}}”?",
@@ -263,6 +267,8 @@
     },
     "group": {
       "empty": "No {{name}}",
+      "linkedRows_one": "{{count}} linked row",
+      "linkedRows_other": "{{count}} linked rows",
       "collapse": "Collapse",
       "expand": "Expand"
     },
@@ -279,6 +285,7 @@
     "row": {
       "properties": "Properties",
       "empty": "Empty",
+      "linkedFrom": "Linked from",
       "loadFailed": "The properties could not be loaded."
     },
     "embed": {

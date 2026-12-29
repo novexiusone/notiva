@@ -144,6 +144,19 @@ export const selectRules = defineRules<number, number>({
     operator === 'equals' ? value === filterValue : value !== filterValue,
 });
 
+export const relationRules = defineRules<string[], string>({
+  read: (value) => {
+    if (!Array.isArray(value)) return undefined;
+    const ids = value.filter((id): id is string => typeof id === 'string');
+    return ids.length > 0 ? ids : undefined;
+  },
+  order: (a, b) => a.length - b.length,
+  readFilter: (value) => (typeof value === 'string' && value !== '' ? value : undefined),
+  operators: ['contains', 'notContains', 'isEmpty', 'isNotEmpty'],
+  test: (value, filterValue, operator) =>
+    operator === 'contains' ? value.includes(filterValue) : !value.includes(filterValue),
+});
+
 /**
  * Orders two cells in a sort's direction. Empty cells stay after every other
  * value in both directions; only the order of the other values is reversed.

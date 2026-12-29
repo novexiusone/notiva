@@ -11,7 +11,13 @@ function renderEditor(value: string | null) {
   const onCancel = vi.fn();
   render(
     <>
-      <TextEditor value={value} property={property} onCommit={onCommit} onCancel={onCancel} />
+      <TextEditor
+        value={value}
+        property={property}
+        onChange={vi.fn()}
+        onCommit={onCommit}
+        onCancel={onCancel}
+      />
       <button>Elsewhere</button>
     </>,
   );

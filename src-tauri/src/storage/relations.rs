@@ -17,6 +17,7 @@ use crate::domain::{CellValue, IncomingRelation, PageRef, Property, PropertyType
 struct EdgeRow {
     row: String,
     target: String,
+    position: f64,
 }
 
 #[derive(SurrealValue)]
@@ -30,7 +31,7 @@ struct IncomingRow {
 impl Storage {
     /// The relation cells of the rows of a database, by row id and property
     /// id: one query per relation property, whatever the number of rows.
-    /// Targets keep the order they were added in.
+    /// Targets are sorted per row, not across the whole edge table.
     pub(super) async fn read_relation_cells(
         &self,
         properties: &[Property],
@@ -43,20 +44,24 @@ impl Storage {
             let edges: Vec<EdgeRow> = self
                 .db
                 .query(
-                    "SELECT record::id(in) AS row, record::id(out) AS target FROM row_link
-                         WHERE property = type::record('property', $property)
-                         ORDER BY position, id;",
+                    "SELECT record::id(in) AS row, record::id(out) AS target, position FROM row_link
+                         WHERE property = type::record('property', $property);",
                 )
                 .bind(("property", property.id.clone()))
                 .await?
                 .check()?
                 .take(0)?;
 
-            let mut by_row: HashMap<String, Vec<String>> = HashMap::new();
+            let mut by_row: HashMap<String, Vec<(f64, String)>> = HashMap::new();
             for edge in edges {
-                by_row.entry(edge.row).or_default().push(edge.target);
+                by_row
+                    .entry(edge.row)
+                    .or_default()
+                    .push((edge.position, edge.target));
             }
-            for (row, targets) in by_row {
+            for (row, mut targets) in by_row {
+                targets.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let targets = targets.into_iter().map(|(_, target)| target).collect();
                 cells
                     .entry(row)
                     .or_default()

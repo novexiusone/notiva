@@ -129,7 +129,10 @@
       "clear": "Leeren",
       "searchOptions": "Option suchen oder anlegen",
       "createOption": "„{{name}}“ anlegen",
-      "noOptions": "Noch keine Optionen"
+      "noOptions": "Noch keine Optionen",
+      "searchRows": "Zeilen suchen",
+      "loadingRows": "Zeilen werden geladen…",
+      "noRows": "Keine Zeilen gefunden"
     },
     "calendar": {
       "dateProperty": "Datums-Eigenschaft",
@@ -169,6 +172,7 @@
       "addProperty": "Eigenschaft hinzufügen",
       "chooseType": "Typ",
       "propertyName": "Name der Eigenschaft",
+      "targetDatabase": "Zieldatenbank",
       "add": "Hinzufügen",
       "cancel": "Abbrechen",
       "deletePropertyTitle": "„{{name}}“ löschen?",
@@ -263,6 +267,8 @@
     },
     "group": {
       "empty": "Ohne {{name}}",
+      "linkedRows_one": "{{count}} verlinkte Zeile",
+      "linkedRows_other": "{{count}} verlinkte Zeilen",
       "collapse": "Zuklappen",
       "expand": "Aufklappen"
     },
@@ -279,6 +285,7 @@
     "row": {
       "properties": "Eigenschaften",
       "empty": "Leer",
+      "linkedFrom": "Verlinkt von",
       "loadFailed": "Die Eigenschaften konnten nicht geladen werden."
     },
     "embed": {

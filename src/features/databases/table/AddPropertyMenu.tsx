@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCreateProperty } from '@/features/databases/api';
 import { propertyTypeDefinition, propertyTypes } from '@/features/databases/properties/registry';
+import { usePages } from '@/features/pages/api';
 import type { PropertyType } from '@/lib/commands';
 
 /** The `+` at the end of the header: choose a type, then type a name. */
@@ -18,9 +19,12 @@ export function AddPropertyMenu({
 }) {
   const { t } = useTranslation();
   const createProperty = useCreateProperty(databaseId);
+  const pages = usePages();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<PropertyType | null>(null);
   const [name, setName] = useState('');
+  const [targetId, setTargetId] = useState(databaseId);
+  const databases = pages.data?.filter((page) => page.kind === 'database') ?? [];
 
   const close = () => {
     setOpen(false);
@@ -63,6 +67,7 @@ export function AddPropertyMenu({
                   onClick={() => {
                     setType(candidate);
                     setName(label);
+                    setTargetId(databaseId);
                   }}
                 >
                   {Icon ? <Icon size={16} aria-hidden className="text-muted-foreground" /> : null}
@@ -80,6 +85,7 @@ export function AddPropertyMenu({
               createProperty.mutate({
                 name: trimmed === '' ? t(`databases.table.types.${type}`) : trimmed,
                 type,
+                targetId: type === 'relation' ? targetId : null,
               });
               close();
             }}
@@ -92,6 +98,21 @@ export function AddPropertyMenu({
               onFocus={(event) => event.currentTarget.select()}
               className="h-8"
             />
+            {type === 'relation' ? (
+              <select
+                required
+                aria-label={t('databases.table.targetDatabase')}
+                value={targetId}
+                onChange={(event) => setTargetId(event.target.value)}
+                className="border-input bg-background focus-visible:ring-ring/60 h-8 rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
+              >
+                {databases.map((database) => (
+                  <option key={database.id} value={database.id}>
+                    {database.title || t('pages.untitled')}
+                  </option>
+                ))}
+              </select>
+            ) : null}
             <Button type="submit" size="sm">
               {t('databases.table.add')}
             </Button>

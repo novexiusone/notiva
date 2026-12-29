@@ -166,6 +166,7 @@ export const PropertyCell = memo(function PropertyCell({
             <Editor
               value={value}
               property={property}
+              onChange={(next) => setCell(position.rowId, property.id, next)}
               onCommit={(next) => {
                 // Every editor commits, also when nothing changed.
                 if (!isSameValue(next, value)) setCell(position.rowId, property.id, next);

@@ -89,7 +89,7 @@ describe('the page of a row', () => {
     expect(await value('Notes')).toHaveAccessibleName('Notes Empty');
   });
 
-  it('leaves out a property whose type has no editor yet, without breaking the page', async () => {
+  it('lists a relation with links to its target rows', async () => {
     renderApp({
       ...tasks,
       properties: [
@@ -100,8 +100,55 @@ describe('the page of a row', () => {
     });
 
     await waitFor(async () =>
-      expect((await lines()).map(([name]) => name)).toEqual(['Notes', 'Hours', 'Due', 'Status']),
+      expect(await lines()).toEqual([
+        ['Notes', 'First draft'],
+        ['Hours', '3'],
+        ['Linked', 'Build it'],
+        ['Due', 'Nov 14, 2026'],
+        ['Status', 'Done'],
+      ]),
     );
+    expect(await within(await list()).findByRole('link', { name: 'Build it' })).toHaveAttribute(
+      'href',
+      '/page/r2',
+    );
+  });
+
+  it('lists incoming relations even without its own properties and follows them while locked', async () => {
+    const { user } = renderApp({
+      pages: [
+        database('books', 'Books'),
+        row('dune', 'Dune', 'books'),
+        database('people', 'People'),
+        { ...row('herbert', 'Frank Herbert', 'people'), lock: 'all' },
+      ],
+      properties: [
+        {
+          ...property('author', 'Author', 'relation', 0),
+          databaseId: 'books',
+          targetId: 'people',
+        },
+      ],
+      cells: { dune: { author: ['herbert'] } },
+      path: '/page/herbert',
+    });
+
+    expect(screen.queryByRole('group', { name: 'Properties' })).toBeNull();
+    const incoming = await screen.findByRole('navigation', { name: 'Linked from' });
+    expect(within(incoming).getByRole('heading', { name: 'Author' })).toBeInTheDocument();
+    const source = within(incoming).getByRole('link', { name: 'Dune' });
+    expect(source).toHaveAttribute('href', '/page/dune');
+    await user.click(source);
+
+    expect(await screen.findByRole('textbox', { name: 'Page title' })).toHaveValue('Dune');
+    expect(await value('Author')).toHaveAccessibleName('Author Frank Herbert');
+  });
+
+  it('renders no Linked from section when nothing points at the row', async () => {
+    renderApp(tasks);
+
+    await list();
+    expect(screen.queryByRole('navigation', { name: 'Linked from' })).toBeNull();
   });
 
   it('links back to its database by name, without a view of its own', async () => {

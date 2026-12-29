@@ -2,14 +2,21 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { CellValue, FilterOperator, Property, ViewFilter } from '@/lib/commands';
 
-export type DisplayProps = { value: CellValue; property: Property };
+export type DisplayProps = {
+  value: CellValue;
+  property: Property;
+  /** Group headers show linked values without nested interactive elements. */
+  interactive?: boolean;
+};
 
 export type EditorProps = {
   value: CellValue;
   property: Property;
   /** Saves a value; `null` empties the cell. The caller closes the editor. */
   onCommit: (value: CellValue) => void;
-  /** Leaves the cell as it was. The caller closes the editor. */
+  /** Saves a value and leaves the editor open, for editors that take several picks. */
+  onChange: (value: CellValue) => void;
+  /** Leaves the cell as last saved. The caller closes the editor. */
   onCancel: () => void;
 };
 

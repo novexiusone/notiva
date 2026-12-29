@@ -9,7 +9,15 @@ const property = testProperty('date');
 function renderEditor(value: string | null) {
   const onCommit = vi.fn();
   const onCancel = vi.fn();
-  render(<DateEditor value={value} property={property} onCommit={onCommit} onCancel={onCancel} />);
+  render(
+    <DateEditor
+      value={value}
+      property={property}
+      onChange={vi.fn()}
+      onCommit={onCommit}
+      onCancel={onCancel}
+    />,
+  );
   return { onCommit, onCancel, popover: screen.getByRole('dialog', { name: 'Field' }) };
 }
 

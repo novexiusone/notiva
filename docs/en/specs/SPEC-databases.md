@@ -62,13 +62,13 @@ Column widths, column order by dragging and hiding columns belong to a view and 
 
 ### Property types
 
-| Type     | Value                     | Editor                                                           | Shown as                               |
-| -------- | ------------------------- | ---------------------------------------------------------------- | -------------------------------------- |
-| text     | string                    | text field in the cell                                           | text, one line                         |
-| number   | number                    | text field in the cell; anything that is not a number is refused | number in the UI language's format     |
-| date     | `yyyy-MM-dd`              | calendar in a popover                                            | date in the UI language's format       |
-| select   | id of one option          | searchable list; typing a new name offers "Create"               | badge with the option's name           |
-| relation | ids of rows of the target | searchable list of the target database's rows                    | titles of the rows, each opens its row |
+| Type     | Value                     | Editor                                                                                                                 | Shown as                               |
+| -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| text     | string                    | text field in the cell                                                                                                 | text, one line                         |
+| number   | number                    | text field in the cell; anything that is not a number is refused                                                       | number in the UI language's format     |
+| date     | `yyyy-MM-dd`              | calendar in a popover                                                                                                  | date in the UI language's format       |
+| select   | id of one option          | searchable list; typing a new name offers "Create"                                                                     | badge with the option's name           |
+| relation | ids of rows of the target | searchable list of the target database's rows; stays open while rows are picked, closes with Escape or a click outside | titles of the rows, each opens its row |
 
 - An empty cell has no value (`null`).
 - A select option has an id, a name and a colour. Cells store the id, so renaming an option changes one record. The colour is one of eight muted tints defined as theme variables.
@@ -260,7 +260,7 @@ Database with 10,000 rows, benchmark profile. "Research" is the research run. "B
 | Measurement                                             | Target | Research                               | Benchmark                                                                                                                                      |
 | ------------------------------------------------------- | ------ | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Load all rows (`list_rows`)                             | 100 ms | 45 ms                                  | median 76 to 93 ms, p95 115 to 156 ms: **missed** at p95                                                                                       |
-| Rows plus 20,000 relation edges                         | 200 ms | 45 ms + 53 ms                          |                                                                                                                                                |
+| Rows plus 20,000 relation edges                         | 200 ms | 45 ms + 53 ms                          | see #61 below                                                                                                                                  |
 | Write one cell (`set_cell`, text, number, date, select) | 50 ms  | 7 ms                                   | median 8 to 10 ms, p95 12 to 23 ms                                                                                                             |
 | Create a row (`create_row`)                             | 50 ms  | 31 to 35 ms with today's `create_page` | median 39 to 54 ms, p95 68 to 103 ms: **missed**                                                                                               |
 | `list_pages` with the rows present (20,002 pages)       | 200 ms | 101 ms                                 | median 255 to 314 ms, p95 356 to 436 ms: **missed**                                                                                            |
@@ -292,6 +292,12 @@ Decisions:
 - `create_row` stays as it is: it sorts the rows to find the last position and still takes 33 ms. An index on `database, position` was not tried; revisit when `create_row` exceeds 50 ms on a quiet machine.
 - Size on disk: 464.9 MiB for the pages, 513.7 MiB with the database, 598.4 MiB after deleting it, in both runs. The storage engine (SurrealKV) is log-structured and the repository has no way to compact it; nothing was found in the embedded API that does. Not solved: the space is not reclaimed after a delete. This stays open in #89.
 - "Delete a page with 20 blocks and its subpages" (target 50 ms) had a median of 12 ms and a p95 of 51 to 65 ms over the few samples taken; not part of this change.
+
+### Relation rows (#61)
+
+Run on 2026-11-25 with SurrealDB 4.0.1 on disk in the benchmark profile on the same Apple M2 Max (12 cores, 32 GiB); the five-minute load average was 21.88 while other work ran. `benchmark_relation_rows` uses the existing deterministic database seed: 10,000 rows, seven ordinary properties and three blocks per row. It adds one self-relation and two edges per row (20,000 edges), checks once that every row and cell reads back, then times `list_rows` 20 times.
+
+The first run ordered all 20,000 edges in SurrealDB and took a median of 153.7 ms and p95/max of 214.9 ms: **missed**. Ordering only each row's targets in Rust instead, with the same one query per relation property, took a median of 133.7 ms and p95/max of 138.4 ms: **met**.
 
 Not measured: how long the WebView takes to parse the 2 MiB that 10,000 rows are as JSON, and databases with long text cells.
 

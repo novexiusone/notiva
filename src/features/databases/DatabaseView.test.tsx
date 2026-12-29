@@ -113,23 +113,80 @@ describe('a database page', () => {
     expect(screen.queryByRole('grid')).toBeNull();
   });
 
-  it('gives a relation property no column, because there is no editor for it yet', async () => {
+  it('gives a relation property a column with links to the titled rows', async () => {
     renderApp({
       ...tasks,
       properties: [
         ...tasks.properties,
         { ...property('link', 'Linked', 'relation', 1.5), targetId: 'db' },
       ],
+      cells: { ...tasks.cells, r1: { ...tasks.cells.r1, link: ['r2'] } },
     });
 
     await waitFor(async () =>
-      expect(await headerNames()).toEqual(['Name', 'Notes', 'Hours', 'Due', 'Status', '']),
+      expect(await headerNames()).toEqual([
+        'Name',
+        'Notes',
+        'Hours',
+        'Linked',
+        'Due',
+        'Status',
+        '',
+      ]),
     );
-    expect(
-      within(within(await grid()).getByRole('row', { name: 'Write spec' })).getAllByRole(
-        'gridcell',
-      ),
-    ).toHaveLength(5);
+    expect(await within(await cell('Write spec', 'Linked')).findByRole('link')).toHaveTextContent(
+      'Build it',
+    );
+  });
+
+  it('groups relations without nesting links in the group button', async () => {
+    const relationView: View = {
+      ...allView,
+      config: {
+        version: 1,
+        type: 'table',
+        filters: [],
+        sorts: [],
+        properties: [],
+        groupBy: { propertyId: 'link', collapsed: [] },
+      },
+    };
+    renderApp({
+      ...tasks,
+      properties: [
+        ...tasks.properties,
+        { ...property('link', 'Linked', 'relation', 1.5), targetId: 'db' },
+      ],
+      cells: { ...tasks.cells, r1: { ...tasks.cells.r1, link: ['r2'] } },
+      views: [relationView],
+    });
+
+    const group = await screen.findByRole('button', { name: '1 linked row, 1 row' });
+    expect(await within(group).findByText('Build it')).toBeInTheDocument();
+    expect(within(group).queryByRole('link')).toBeNull();
+  });
+
+  it('chooses the target database when adding a relation property', async () => {
+    const { user } = renderApp({
+      ...tasks,
+      pages: [...tasks.pages, database('people', 'People', null, 2)],
+    });
+    await grid();
+
+    await user.click(screen.getByRole('button', { name: 'Add a property' }));
+    await user.click(await screen.findByRole('button', { name: 'Relation' }));
+    const target = await screen.findByRole('combobox', { name: 'Target database' });
+    await user.selectOptions(target, 'people');
+    const name = screen.getByRole('textbox', { name: 'Property name' });
+    await user.clear(name);
+    await user.type(name, 'Author{Enter}');
+
+    await waitFor(async () => {
+      const author = (await commands.loadDatabase('db')).properties.find(
+        (entry) => entry.name === 'Author',
+      );
+      expect(author).toMatchObject({ type: 'relation', targetId: 'people' });
+    });
   });
 
   it('says so when there are no rows, also without any view', async () => {
