@@ -14,8 +14,6 @@ export function MainArea({
   onToggleSidebar: () => void;
 }) {
   const [topBar, setTopBar] = useState<HTMLElement | null>(null);
-  // On macOS the toggle lives in the sidebar while it is shown, right of the traffic lights.
-  const showToggle = sidebarCollapsed || !isMacOS();
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
@@ -25,12 +23,11 @@ export function MainArea({
         className={cn(
           'flex h-11 shrink-0 items-center',
           sidebarCollapsed && isMacOS() && 'pl-[84px]',
-          !isMacOS() && 'pl-2',
+          sidebarCollapsed && !isMacOS() && 'pl-2',
         )}
       >
-        {showToggle ? (
-          <SidebarToggle collapsed={sidebarCollapsed} onToggle={onToggleSidebar} />
-        ) : null}
+        {/* While the sidebar is shown, the toggle is part of its top row. */}
+        {sidebarCollapsed ? <SidebarToggle collapsed onToggle={onToggleSidebar} /> : null}
         <div
           ref={setTopBar}
           className="pointer-events-none flex h-full min-w-0 flex-1 items-center"

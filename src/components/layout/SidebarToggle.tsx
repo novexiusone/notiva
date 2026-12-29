@@ -1,30 +1,31 @@
 import { PanelLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { TopButton } from '@/components/layout/TopButton';
 import { shortcutLabel } from '@/lib/platform';
 
 /**
- * The button that hides and shows the sidebar. On macOS it sits right of the
- * traffic lights; elsewhere at the start of the top bar.
+ * The button that hides and shows the sidebar: at the right end of the
+ * sidebar's top row, and in the main area's top bar while the sidebar is hidden.
  */
 export function SidebarToggle({
   collapsed,
   onToggle,
+  className,
 }: {
   collapsed: boolean;
   onToggle: () => void;
+  className?: string;
 }) {
   const { t } = useTranslation();
-  const label = collapsed ? t('sidebar.show') : t('sidebar.hide');
   return (
-    <button
-      type="button"
-      aria-label={label}
+    <TopButton
+      label={collapsed ? t('sidebar.show') : t('sidebar.hide')}
+      hint={shortcutLabel('\\')}
       aria-expanded={!collapsed}
-      title={`${label} (${shortcutLabel('\\')})`}
       onClick={onToggle}
-      className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/60 flex size-7 shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-2"
+      className={className}
     >
       <PanelLeft size={16} aria-hidden />
-    </button>
+    </TopButton>
   );
 }

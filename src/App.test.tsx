@@ -15,8 +15,9 @@ describe('sidebar', () => {
   it('shows search, home, settings and the app version', async () => {
     renderApp();
 
-    expect(await screen.findByRole('button', { name: /Search/ })).toHaveTextContent(
-      shortcutLabel('K'),
+    expect(await screen.findByRole('button', { name: 'Search' })).toHaveAttribute(
+      'title',
+      `Search (${shortcutLabel('K')})`,
     );
     expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();

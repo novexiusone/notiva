@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { SidebarItem } from '@/components/layout/SidebarItem';
 import { PageIcon } from '@/features/pages/PageIcon';
 import { usePages } from '@/features/pages/api';
+import { cn } from '@/lib/utils';
 
-export function Favourites() {
+/** The favourite pages; `fill` gives them the whole height, as the bookmarks view. */
+export function Favourites({ fill = false }: { fill?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pageId: openPageId } = useParams({ strict: false });
@@ -12,7 +14,10 @@ export function Favourites() {
   const favourites = (pages.data ?? []).filter((page) => page.isFavorite);
 
   return (
-    <nav aria-label={t('sidebar.favourites')} className="mt-5 shrink-0 px-2">
+    <nav
+      aria-label={t('sidebar.favourites')}
+      className={cn('px-2', fill ? 'flex min-h-0 flex-1 flex-col' : 'mt-5 shrink-0')}
+    >
       <h2 className="text-muted-foreground flex h-7 items-center px-2 text-xs font-medium">
         {t('sidebar.favourites')}
       </h2>
@@ -21,7 +26,7 @@ export function Favourites() {
           {t('sidebar.noFavourites')}
         </p>
       ) : (
-        <div className="flex max-h-40 flex-col gap-px overflow-y-auto">
+        <div className={cn('flex flex-col gap-px overflow-y-auto', !fill && 'max-h-40')}>
           {favourites.map((page) => (
             <SidebarItem
               key={page.id}
