@@ -62,13 +62,13 @@ Column widths, column order by dragging and hiding columns belong to a view and 
 
 ### Property types
 
-| Type     | Value                     | Editor                                                           | Shown as                               |
-| -------- | ------------------------- | ---------------------------------------------------------------- | -------------------------------------- |
-| text     | string                    | text field in the cell                                           | text, one line                         |
-| number   | number                    | text field in the cell; anything that is not a number is refused | number in the UI language's format     |
-| date     | `yyyy-MM-dd`              | calendar in a popover                                            | date in the UI language's format       |
-| select   | id of one option          | searchable list; typing a new name offers "Create"               | badge with the option's name           |
-| relation | ids of rows of the target | searchable list of the target database's rows                    | titles of the rows, each opens its row |
+| Type     | Value                     | Editor                                                                                                                 | Shown as                               |
+| -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| text     | string                    | text field in the cell                                                                                                 | text, one line                         |
+| number   | number                    | text field in the cell; anything that is not a number is refused                                                       | number in the UI language's format     |
+| date     | `yyyy-MM-dd`              | calendar in a popover                                                                                                  | date in the UI language's format       |
+| select   | id of one option          | searchable list; typing a new name offers "Create"                                                                     | badge with the option's name           |
+| relation | ids of rows of the target | searchable list of the target database's rows; stays open while rows are picked, closes with Escape or a click outside | titles of the rows, each opens its row |
 
 - An empty cell has no value (`null`).
 - A select option has an id, a name and a colour. Cells store the id, so renaming an option changes one record. The colour is one of eight muted tints defined as theme variables.

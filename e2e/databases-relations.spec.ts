@@ -80,6 +80,19 @@ test('links, searches, unlinks and follows relations in the table and on row pag
   await editor.getByRole('combobox').fill('asimov');
   await expect(editor.getByRole('option')).toHaveText(['Isaac Asimov']);
   await editor.getByRole('option', { name: 'Isaac Asimov' }).click();
+  // The list stays open, so a second row is picked without opening it again.
+  await editor.getByRole('combobox').fill('');
+  await editor.getByRole('option', { name: 'Frank Herbert' }).click();
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await expect((await cell(page, 'Emma')).getByRole('link')).toHaveText([
+    'Isaac Asimov',
+    'Frank Herbert',
+  ]);
+  // Two links fill the cell, so a click would follow one of them.
+  await (await cell(page, 'Emma')).press('Enter');
+  await editor.getByRole('option', { name: 'Frank Herbert' }).click();
+  await page.keyboard.press('Escape');
   await expect((await cell(page, 'Emma')).getByRole('link')).toHaveText(['Isaac Asimov']);
 
   await page.reload();
@@ -87,9 +100,11 @@ test('links, searches, unlinks and follows relations in the table and on row pag
   editor = await openEditor(page, 'Emma');
   await editor.getByRole('option', { name: 'Isaac Asimov' }).click();
   await expect((await cell(page, 'Emma')).getByRole('link')).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
   editor = await openEditor(page, 'Emma');
   await editor.getByRole('option', { name: 'Frank Herbert' }).click();
+  await page.keyboard.press('Escape');
   await (await cell(page, 'Emma')).getByRole('link', { name: 'Frank Herbert' }).click();
   await expect(title(page)).toHaveValue('Frank Herbert');
 
@@ -102,6 +117,7 @@ test('links, searches, unlinks and follows relations in the table and on row pag
   await value(page, 'Author').click();
   editor = page.getByRole('dialog', { name: 'Author' });
   await editor.getByRole('option', { name: 'Frank Herbert' }).click();
+  await page.keyboard.press('Escape');
   await expect(value(page, 'Author')).toHaveAccessibleName('Author Empty');
   await page.getByRole('article').getByRole('link', { name: 'Books' }).click();
   await expect((await cell(page, 'Emma')).getByRole('link')).toHaveCount(0);

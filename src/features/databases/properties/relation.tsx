@@ -73,8 +73,8 @@ export function RelationDisplay({ value, property, interactive = true }: Display
   return ids ? <LinkedTitles ids={ids} rows={rows.data} interactive={interactive} /> : null;
 }
 
-/** A searchable list of target rows. Selecting a linked row unlinks it. */
-export function RelationEditor({ value, property, onCommit, onCancel }: EditorProps) {
+/** A searchable list of target rows that stays open. Selecting a linked row unlinks it. */
+export function RelationEditor({ value, property, onChange, onCommit, onCancel }: EditorProps) {
   const { t } = useTranslation();
   const rows = useRows(property.targetId ?? '');
   const [query, setQuery] = useState('');
@@ -85,7 +85,7 @@ export function RelationEditor({ value, property, onCommit, onCancel }: EditorPr
   );
 
   const toggle = (id: string) => {
-    onCommit(current.includes(id) ? current.filter((target) => target !== id) : [...current, id]);
+    onChange(current.includes(id) ? current.filter((target) => target !== id) : [...current, id]);
   };
 
   return (

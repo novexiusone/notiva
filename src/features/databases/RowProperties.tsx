@@ -246,6 +246,7 @@ function PropertyLine({
               <Editor
                 value={value}
                 property={property}
+                onChange={(next) => onCommit(next, value)}
                 onCommit={(next) => {
                   // Every editor commits, also when nothing changed.
                   onCommit(next, value);

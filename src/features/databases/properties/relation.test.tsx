@@ -30,13 +30,20 @@ const seed = {
 
 function renderEditor(value: string[] | null) {
   installFakeBackend(seed);
+  const onChange = vi.fn();
   const onCommit = vi.fn();
   const onCancel = vi.fn();
   render(
-    <RelationEditor value={value} property={property} onCommit={onCommit} onCancel={onCancel} />,
+    <RelationEditor
+      value={value}
+      property={property}
+      onChange={onChange}
+      onCommit={onCommit}
+      onCancel={onCancel}
+    />,
     { wrapper: withQueryClient() },
   );
-  return { onCommit, onCancel, popover: screen.getByRole('dialog', { name: 'Author' }) };
+  return { onChange, onCommit, onCancel, popover: screen.getByRole('dialog', { name: 'Author' }) };
 }
 
 afterEach(async () => {
@@ -47,7 +54,7 @@ afterEach(async () => {
 describe('RelationEditor', () => {
   it('lists and searches target rows, then links the chosen row after the current ones', async () => {
     const user = userEvent.setup();
-    const { popover, onCommit } = renderEditor(['herbert']);
+    const { popover, onChange, onCommit } = renderEditor(['herbert']);
     const input = within(popover).getByRole('combobox');
 
     expect(input).toHaveFocus();
@@ -60,19 +67,21 @@ describe('RelationEditor', () => {
     ).toEqual(['Isaac Asimov', 'Clear']);
     await user.keyboard('{Enter}');
 
-    expect(onCommit).toHaveBeenCalledExactlyOnceWith(['herbert', 'asimov']);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['herbert', 'asimov']);
+    // A pick does not close the list.
+    expect(onCommit).not.toHaveBeenCalled();
   });
 
   it('unlinks a selected target and clears the whole relation', async () => {
     const user = userEvent.setup();
-    const { popover, onCommit } = renderEditor(['herbert', 'asimov']);
+    const { popover, onChange, onCommit } = renderEditor(['herbert', 'asimov']);
 
     const selected = await within(popover).findByRole('option', { name: 'Frank Herbert' });
     expect(selected).toHaveAttribute('data-checked', 'true');
     await user.click(selected);
-    expect(onCommit).toHaveBeenLastCalledWith(['asimov']);
+    expect(onChange).toHaveBeenLastCalledWith(['asimov']);
+    expect(onCommit).not.toHaveBeenCalled();
 
-    onCommit.mockClear();
     await user.click(within(popover).getByRole('option', { name: 'Clear' }));
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(null);
   });
@@ -128,15 +137,15 @@ describe('relation cells in the table', () => {
     await within(cell).findByRole('link', { name: 'Frank Herbert' });
 
     await user.click(cell);
-    let editor = await screen.findByRole('dialog', { name: 'Author' });
+    const editor = await screen.findByRole('dialog', { name: 'Author' });
     await user.click(await within(editor).findByRole('option', { name: 'Isaac Asimov' }));
-    await within(await relationCell()).findByRole('link', { name: 'Isaac Asimov' });
+    // While edited, the cell shows the titles without links.
+    await within(cell).findByText('Isaac Asimov');
     await waitFor(async () =>
       expect((await commands.listRows('books'))[0].cells.author).toEqual(['herbert', 'asimov']),
     );
 
-    await user.click(await relationCell());
-    editor = await screen.findByRole('dialog', { name: 'Author' });
+    // The list stays open for the next pick.
     await user.click(within(editor).getByRole('option', { name: 'Frank Herbert' }));
     await waitFor(async () =>
       expect((await commands.listRows('books'))[0].cells.author).toEqual(['asimov']),

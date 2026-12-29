@@ -23,6 +23,7 @@ function renderEditor(value: string | null, options = property.options) {
     <SelectEditor
       value={value}
       property={{ ...property, options }}
+      onChange={vi.fn()}
       onCommit={onCommit}
       onCancel={onCancel}
     />,
