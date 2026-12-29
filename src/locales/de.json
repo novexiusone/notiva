@@ -11,7 +11,8 @@
     "settings": "Einstellungen",
     "hide": "Seitenleiste ausblenden",
     "show": "Seitenleiste einblenden",
-    "trash": "Papierkorb"
+    "trash": "Papierkorb",
+    "bookmarks": "Lesezeichen"
   },
   "home": {
     "title": "Start",

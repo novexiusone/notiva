@@ -11,7 +11,8 @@
     "settings": "Settings",
     "hide": "Hide sidebar",
     "show": "Show sidebar",
-    "trash": "Trash"
+    "trash": "Trash",
+    "bookmarks": "Bookmarks"
   },
   "home": {
     "title": "Home",

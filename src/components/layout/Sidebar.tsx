@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Home, Search, Settings, Trash2 } from 'lucide-react';
+import { Bookmark, Home, Search, Settings, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SidebarItem } from '@/components/layout/SidebarItem';
 import { SidebarToggle } from '@/components/layout/SidebarToggle';
+import { TopButton } from '@/components/layout/TopButton';
 import { Favourites } from '@/features/pages/Favourites';
 import { PageTree } from '@/features/pages/PageTree';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
@@ -12,41 +13,64 @@ import { TrashDialog } from '@/features/trash/TrashDialog';
 import { UpdateNotice } from '@/features/updates/UpdateNotice';
 import { commands } from '@/lib/commands';
 import { isMacOS, shortcutLabel } from '@/lib/platform';
+import { cn } from '@/lib/utils';
 
 export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
+  const [view, setView] = useState<'home' | 'bookmarks'>('home');
   const appInfo = useQuery({ queryKey: ['app-info'], queryFn: commands.appInfo, retry: false });
 
   return (
     <aside className="bg-sidebar flex w-60 shrink-0 flex-col border-r select-none">
-      {/* macOS only: room for the traffic lights over the content, the sidebar toggle
-          right of them, and a drag handle. Linux and Windows have a native title bar
-          above the window, and the toggle sits in the main area's top bar instead. */}
-      {isMacOS() ? (
-        <div data-tauri-drag-region className="flex h-11 shrink-0 items-center pl-[84px]">
-          <SidebarToggle collapsed={false} onToggle={onToggle} />
-        </div>
+      {/* The row beside the window buttons. On macOS it lies over the content, leaves
+          room for the traffic lights and drags the window. */}
+      <div
+        data-tauri-drag-region
+        className={cn(
+          'flex h-11 shrink-0 items-center gap-0.5 pr-2',
+          isMacOS() ? 'pl-[84px]' : 'pl-2',
+        )}
+      >
+        <TopButton
+          label={t('sidebar.home')}
+          aria-pressed={view === 'home'}
+          // Pressed again, it leads to the start page.
+          onClick={() => (view === 'home' ? navigate({ to: '/' }) : setView('home'))}
+        >
+          <Home size={16} aria-hidden />
+        </TopButton>
+        <TopButton
+          label={t('sidebar.bookmarks')}
+          aria-pressed={view === 'bookmarks'}
+          onClick={() => setView('bookmarks')}
+        >
+          <Bookmark size={16} aria-hidden />
+        </TopButton>
+        <TopButton label={t('sidebar.search')} hint={shortcutLabel('K')} onClick={onSearch}>
+          <Search size={16} aria-hidden />
+        </TopButton>
+        <SidebarToggle collapsed={false} onToggle={onToggle} className="ml-auto" />
+      </div>
+
+      {view === 'home' ? (
+        <>
+          <nav className="flex flex-col gap-px px-2">
+            <SidebarItem
+              icon={Trash2}
+              label={t('sidebar.trash')}
+              onClick={() => setTrashOpen(true)}
+            />
+          </nav>
+          <Favourites />
+          <PageTree />
+        </>
       ) : (
-        <div className="h-2 shrink-0" />
+        <Favourites fill />
       )}
-
-      <nav className="flex flex-col gap-px px-2">
-        <SidebarItem
-          icon={Search}
-          label={t('sidebar.search')}
-          hint={shortcutLabel('K')}
-          onClick={onSearch}
-        />
-        <SidebarItem icon={Home} label={t('sidebar.home')} onClick={() => navigate({ to: '/' })} />
-        <SidebarItem icon={Trash2} label={t('sidebar.trash')} onClick={() => setTrashOpen(true)} />
-        <TrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
-      </nav>
-
-      <Favourites />
-      <PageTree />
+      <TrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
 
       <UpdateNotice />
       <footer className="flex items-center gap-2 border-t p-2">
