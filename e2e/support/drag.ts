@@ -24,3 +24,9 @@ export async function dragBefore(page: Page, source: Locator, target: Locator) {
   const box = (await target.boundingBox())!;
   await dragToPoint(page, source, { x: box.x + 12, y: box.y + Math.min(5, box.height / 2) });
 }
+
+/** Drags a page tree row onto another, at an offset from the target's top left corner. */
+export async function dragRow(page: Page, source: Locator, target: Locator, offset: Point) {
+  const box = (await target.boundingBox())!;
+  await dragToPoint(page, source, { x: box.x + offset.x, y: box.y + offset.y });
+}

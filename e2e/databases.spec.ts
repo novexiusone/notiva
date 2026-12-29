@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dragRow } from './support/drag';
 
 const treeRows = (page: Page) => page.getByRole('treeitem');
 const treeRow = (page: Page, name: string) => treeRows(page).filter({ hasText: name });
@@ -262,7 +263,7 @@ test('a page cannot be dragged into a database', async ({ page }) => {
   await expect(treeRows(page)).toHaveText(['Alpha', 'Tasks', 'Beta']);
 
   // Dropping on the middle of a row would make the page a subpage.
-  await treeRow(page, 'Beta').dragTo(treeRow(page, 'Tasks'), { targetPosition: { x: 60, y: 14 } });
+  await dragRow(page, treeRow(page, 'Beta'), treeRow(page, 'Tasks'), { x: 60, y: 14 });
 
   await expect(treeRow(page, 'Beta')).toHaveAttribute('aria-level', '1');
   await expect(treeRow(page, 'Tasks').getByRole('button', { name: /Expand|Collapse/ })).toHaveCount(
@@ -270,7 +271,7 @@ test('a page cannot be dragged into a database', async ({ page }) => {
   );
 
   // The database itself moves like a page.
-  await treeRow(page, 'Tasks').dragTo(treeRow(page, 'Alpha'), { targetPosition: { x: 60, y: 14 } });
+  await dragRow(page, treeRow(page, 'Tasks'), treeRow(page, 'Alpha'), { x: 60, y: 14 });
   await expect(
     treeRow(page, 'Alpha').getByRole('button', { name: /Expand|Collapse/ }),
   ).toBeVisible();

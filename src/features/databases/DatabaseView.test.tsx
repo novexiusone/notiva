@@ -875,9 +875,9 @@ describe('the views of a database', () => {
       path: '/page/db?view=g',
     });
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'This kind of view cannot be shown in this version yet.',
-    );
+    expect(
+      await screen.findByText('This kind of view cannot be shown in this version yet.'),
+    ).toHaveAttribute('role', 'status');
     expect(screen.queryByRole('grid')).toBeNull();
     expect(screen.queryByRole('group', { name: 'View toolbar' })).toBeNull();
   });
