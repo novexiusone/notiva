@@ -291,6 +291,16 @@
 }
 
 /*
+ * A database block reaches into the margin of the page by the width of the row
+ * handles, which would be cut off otherwise. The whole block does, so that its
+ * selection surface goes along.
+ */
+.bn-root.bn-container .bn-block-content[data-content-type='database'] {
+  margin-left: -1.75rem;
+  width: calc(100% + 1.75rem);
+}
+
+/*
  * A selected database block (after a click on its handle) is a soft surface
  * with room around it, not an outline. The surface reaches 8px beyond the
  * block, so nothing moves.

@@ -515,11 +515,12 @@ test('a long database scrolls inside the block, which keeps to the text column',
   await scroller.evaluate((node) => (node.scrollTop = node.scrollHeight));
   await expect(grid(block).getByRole('row', { name: 'Row 2000', exact: true })).toBeVisible();
 
-  // As wide as the paragraphs, and the table scrolls sideways when it is wider.
+  // Ends where the paragraphs end and reaches into the margin by the row handles;
+  // the table scrolls sideways when it is wider.
   const text = (await paragraphs(page).first().boundingBox())!;
   const own = (await block.boundingBox())!;
-  expect(Math.abs(own.x - text.x)).toBeLessThanOrEqual(1);
-  expect(Math.abs(own.width - text.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(own.x - (text.x - 28))).toBeLessThanOrEqual(1);
+  expect(Math.abs(own.x + own.width - (text.x + text.width))).toBeLessThanOrEqual(1);
   for (let index = 0; index < 4; index++) {
     await block.getByRole('button', { name: 'Add a property' }).click();
     await page

@@ -58,7 +58,7 @@ export function DatabaseBlock({ databaseId }: { databaseId: string }) {
       style={embeddedLayout}
       // Focusable, so that a click on a control can move the focus out of the editor.
       tabIndex={-1}
-      className="database-block -ml-7 flex w-[calc(100%+1.75rem)] min-w-0 flex-col gap-1 py-1 outline-none"
+      className="database-block flex w-full min-w-0 flex-col gap-1 py-1 outline-none"
     >
       <div className="flex h-8 min-w-0 items-center gap-1 pl-14">
         <span className="min-w-0 truncate text-lg font-semibold">{title}</span>
