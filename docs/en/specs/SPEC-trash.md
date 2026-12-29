@@ -53,7 +53,9 @@ The exclusive section lasts as long as the move, so writes to other pages wait f
 - While an operation runs, the buttons of the dialog are disabled.
 - The confirmation for deleting a page or rows says that they move to the trash.
 
-The version history panel is not part of this view and follows separately.
+## Version history panel
+
+"Version history" in the page menu opens a panel with the versions of the page, newest first: date, the start of the text and the number of blocks. **Restore** puts a version back into the open page; no confirmation, because the replaced state is kept as a version. A locked page offers no restore. A database has no content of its own and no entry. Rows opened inside a table have no entry either; open the row as a page.
 
 ## Commands
 
@@ -147,7 +149,6 @@ Delete and restore scale linearly (about 1.2 ms and 0.19 ms per row with a block
 
 ## Not in this work package
 
-- The user interface of the version history (the trash view is described under [Trash view](#trash-view)).
 - Removing image files that no block references any more.
 - Versions of a page's title, cover or cells; a manual "save version" command; restoring a version into a new page.
 

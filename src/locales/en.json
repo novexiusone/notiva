@@ -463,5 +463,19 @@
     "restoreDatabaseFirst": "Restore the database first.",
     "failed": "That did not work. Try again.",
     "loadFailed": "The trash could not be loaded."
+  },
+  "versions": {
+    "menu": "Version history",
+    "title": "Version history",
+    "description": "Earlier states of this page’s content. Restoring one keeps the current state as a version.",
+    "close": "Close",
+    "none": "There are no earlier versions yet.",
+    "restore": "Restore",
+    "noText": "No text",
+    "blocks_one": "{{count}} block",
+    "blocks_other": "{{count}} blocks",
+    "locked": "Unlock the page to restore a version.",
+    "failed": "The version could not be restored.",
+    "loadFailed": "The versions could not be loaded."
   }
 }

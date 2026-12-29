@@ -32,6 +32,8 @@ export function PageView({ pageId }: { pageId: string }) {
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
   const banner = useBannerChooser(pageId);
   const fullWidth = useFullWidth(pageId);
+  // Counts the restored versions: the editor reads its content only when it is created.
+  const [restored, setRestored] = useState(0);
   const column = fullWidth ? wideColumn : readingColumn;
 
   useEffect(() => {
@@ -82,6 +84,14 @@ export function PageView({ pageId }: { pageId: string }) {
         }}
         onChooseIcon={() => setPickerOpen(true)}
         onChooseBanner={() => setCoverPickerOpen(true)}
+        history={
+          page.kind === 'database'
+            ? undefined
+            : {
+                beforeRestore: async () => (await editor.current?.flush()) ?? true,
+                onRestored: () => setRestored((count) => count + 1),
+              }
+        }
       />
       {banner.input}
       {page.banner !== null ? (
@@ -128,7 +138,12 @@ export function PageView({ pageId }: { pageId: string }) {
               readOnly={cellsReadOnly}
             />
           ) : null}
-          <Editor pageId={page.id} readOnly={contentReadOnly} ref={editor} />
+          <Editor
+            key={`${page.id}-${restored}`}
+            pageId={page.id}
+            readOnly={contentReadOnly}
+            ref={editor}
+          />
           <Backlinks pageId={page.id} />
         </div>
       )}

@@ -303,3 +303,24 @@ test('a deleted page is brought back from the trash', async ({ page }) => {
 
   await expect(page.getByRole('treeitem', { name: 'Draft' })).toBeVisible();
 });
+
+test('an earlier version of a page is restored from its history', async ({ page }) => {
+  await page.getByRole('button', { name: 'New page' }).click();
+  const title = page.getByRole('main').getByRole('textbox', { name: 'Page title' });
+  await title.fill('Draft');
+  await title.press('Enter');
+  const editor = page.getByRole('main').locator('.bn-editor');
+  await page.keyboard.type('first');
+  // Saved once before there is anything to keep, then once more over it.
+  await page.waitForTimeout(800);
+  await page.keyboard.type(' second');
+  await page.waitForTimeout(800);
+
+  await page.getByRole('button', { name: 'Page actions' }).last().click();
+  await page.getByRole('menuitem', { name: 'Version history' }).click();
+  const panel = page.getByRole('dialog', { name: 'Version history' });
+  await panel.getByRole('button', { name: /^Restore: / }).click();
+
+  await expect(panel).toBeHidden();
+  await expect(editor).toHaveText('first');
+});
