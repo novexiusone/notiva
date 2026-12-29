@@ -6,6 +6,7 @@ import { useEffect, useImperativeHandle, useMemo, useState, type Ref } from 'rea
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@tanstack/react-router';
 import { useCreateDatabase } from '@/features/databases/api';
+import { RowDestinationContext } from '@/features/databases/rowDestination';
 import { useBlocks, useSaveBlocks } from '@/features/editor/api';
 import { schema } from '@/features/editor/schema';
 import { SlashMenu } from '@/features/editor/SlashMenu';
@@ -16,6 +17,7 @@ import {
 } from '@/features/editor/slashMenuItems';
 import { SlashMenuQueryContext } from '@/features/editor/slashMenuQuery';
 import { useAutosave } from '@/features/editor/useAutosave';
+import { useRowDestination } from '@/features/editor/useRowDestination';
 import { getPageLinkItems, type PageLinkItem } from '@/features/links/pageLinkItems';
 import { PageLinkMenu } from '@/features/links/PageLinkMenu';
 import { useCreatePage, usePages } from '@/features/pages/api';
@@ -125,6 +127,8 @@ function LoadedEditor({
     initialContent: initialBlocks.length > 0 ? (initialBlocks as never) : undefined,
   });
 
+  const rows = useRowDestination(editor, pageId, !readOnly);
+
   useImperativeHandle(ref, () => ({ focus: () => editor.focus(), flush: autosave.flush }), [
     editor,
     autosave.flush,
@@ -154,35 +158,45 @@ function LoadedEditor({
 
   return (
     <>
-      <SlashMenuQueryContext.Provider value={slashQuery}>
-        <BlockNoteView
-          editor={editor}
-          theme={colorScheme}
-          slashMenu={false}
-          editable={!readOnly}
-          onChange={() => {
-            if (!readOnly) autosave.schedule(() => editor.document as unknown as Block[]);
-          }}
-        >
-          <SuggestionMenuController<(query: string) => Promise<SlashMenuItem[]>>
-            triggerCharacter="/"
-            suggestionMenuComponent={SlashMenu}
-            getItems={async (query) => {
-              setSlashQuery(query);
-              return getSlashMenuItems(editor, t, query, slashActions);
+      <RowDestinationContext.Provider value={rows.destination}>
+        <SlashMenuQueryContext.Provider value={slashQuery}>
+          <BlockNoteView
+            editor={editor}
+            theme={colorScheme}
+            slashMenu={false}
+            editable={!readOnly}
+            onChange={() => {
+              if (!readOnly) autosave.schedule(() => editor.document as unknown as Block[]);
             }}
-            onItemClick={(item) => item.onItemClick()}
-          />
-          <SuggestionMenuController<(query: string) => Promise<PageLinkItem[]>>
-            triggerCharacter="[["
-            suggestionMenuComponent={PageLinkMenu}
-            getItems={async (query) => getPageLinkItems(pages, query)}
-            onItemClick={(item) =>
-              editor.insertInlineContent([{ type: 'pageLink', props: { pageId: item.id } }, ' '])
-            }
-          />
-        </BlockNoteView>
-      </SlashMenuQueryContext.Provider>
+          >
+            <SuggestionMenuController<(query: string) => Promise<SlashMenuItem[]>>
+              triggerCharacter="/"
+              suggestionMenuComponent={SlashMenu}
+              getItems={async (query) => {
+                setSlashQuery(query);
+                return getSlashMenuItems(editor, t, query, slashActions);
+              }}
+              onItemClick={(item) => item.onItemClick()}
+            />
+            <SuggestionMenuController<(query: string) => Promise<PageLinkItem[]>>
+              triggerCharacter="[["
+              suggestionMenuComponent={PageLinkMenu}
+              getItems={async (query) => getPageLinkItems(pages, query)}
+              onItemClick={(item) =>
+                editor.insertInlineContent([{ type: 'pageLink', props: { pageId: item.id } }, ' '])
+              }
+            />
+          </BlockNoteView>
+        </SlashMenuQueryContext.Provider>
+      </RowDestinationContext.Provider>
+      {rows.line ? (
+        <div
+          aria-hidden
+          data-testid="row-drop-line"
+          style={rows.line}
+          className="bg-primary/60 pointer-events-none fixed z-50 h-1 rounded-full"
+        />
+      ) : null}
       {insertError !== null ? (
         <p role="alert" className="text-destructive mt-4 text-sm">
           {insertError}

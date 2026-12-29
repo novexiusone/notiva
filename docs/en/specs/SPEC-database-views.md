@@ -66,11 +66,9 @@ FullCalendar brings `temporal-polyfill` as a peer dependency. That is a new depe
 ### Drag and drop in the table
 
 - A column is resized by dragging the edge of its header and moved by dragging the header. Both are stored in the view.
-- A row is moved by dragging its handle. That changes the manual order of the database, which all views share. It is switched off while the view has a sort.
+- A row is moved by dragging its handle. That changes the manual order of the database, which all views share. Reordering is switched off while the view has a sort.
 
-### Moving a row out of the database (proposed, #131)
-
-Not approved yet. It changes the rule in `SPEC-databases.md` that a row cannot be moved; that spec and `SPEC-pages.md` are updated when this is built.
+### Moving a row out of the database (#131)
 
 Reordering rows inside the table exists (#64). New is that the handle behaves like a block handle and that a row can leave its database.
 
@@ -90,7 +88,7 @@ Reordering rows inside the table exists (#64). New is that the handle behaves li
 
 It becomes an ordinary page with the same id: title, content, subpages, icon, cover, favourite, versions and `[[` links stay. It appears in the sidebar below its new parent.
 
-| Data of the row                      | Proposed                                                                 |
+| Data of the row                      | What happens                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------ |
 | Property values                      | Written as a list, `Name: value`, at the top of the page, then removed   |
 | Its own relation cells               | In the same list as the titles of the linked rows; the links are removed |
@@ -100,9 +98,9 @@ A row without values and without incoming relations moves without a confirmation
 
 **Locks.** Refused with `locked` when the row is locked, its database is locked `all`, or the target page's content is locked.
 
-**Command.** `move_row_out(rowId, pageId | null, titles)` changes parent, database, values, edges and content in one transaction and resolves to the page. The list is built from the labels the frontend shows, so dates and options read as in the table. The link paragraph is inserted by the editor afterwards and saved like any edit; if that save fails the page is still in the sidebar.
+**Command.** `move_row_out(rowId, pageId | null, lines)` changes parent, database, values, edges and content in one transaction and resolves to the page. The list is built from the labels the frontend shows, so dates and options read as in the table. The link paragraph is inserted by the editor afterwards and saved like any edit; if that save fails the page is still in the sidebar.
 
-**To try before building.** A drag that starts in the table is followed by `@dnd-kit/react` on the document. Whether the block under the pointer can be found and marked from there, inside the editor and in the Tauri web view, is not verified. The drag provider stays inside the database view. If it cannot be done, the menu entry is built and dragging out is dropped.
+**Dragging.** The drag stays inside the database view's drag provider; the page is found from the pointer at release, between its top-level blocks. A press on the handle becomes a drag only after the pointer has moved (on touch, after it has rested), so that a click opens the menu. In an embedded database the block reaches into the page's margin, so that the handles are not cut off.
 
 **Tests.** Repository: what stays and what goes, both directions of relations, each lock, rollback. End-to-end: drag a row below the database block, and use the menu; reload; reordering, block drag and sidebar drag still work.
 

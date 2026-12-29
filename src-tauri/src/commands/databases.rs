@@ -2,7 +2,7 @@ use serde_json::Value;
 use tauri::State;
 
 use super::error::CommandError;
-use crate::domain::{Database, IncomingRelation, Property, PropertyType, Row, SelectOption};
+use crate::domain::{Database, IncomingRelation, Page, Property, PropertyType, Row, SelectOption};
 use crate::storage::{Storage, StorageError};
 
 #[tauri::command]
@@ -77,6 +77,18 @@ pub async fn move_row(
     after_row_id: Option<String>,
 ) -> Result<(), CommandError> {
     Ok(storage.move_row(&row_id, after_row_id.as_deref()).await?)
+}
+
+#[tauri::command]
+pub async fn move_row_out(
+    storage: State<'_, Storage>,
+    row_id: String,
+    page_id: Option<String>,
+    lines: Vec<String>,
+) -> Result<Page, CommandError> {
+    Ok(storage
+        .move_row_out(&row_id, page_id.as_deref(), &lines)
+        .await?)
 }
 
 /// The value is checked against the type of the property in the repository.

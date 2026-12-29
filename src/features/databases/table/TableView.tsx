@@ -31,6 +31,7 @@ import {
 } from './layout';
 import { TableRow } from './Row';
 import { TableActionsContext, type TableActions } from './tableActions';
+import { useRowOut } from './useRowOut';
 
 type TableViewProps = {
   database: Database;
@@ -108,7 +109,9 @@ export function TableView({
   const canConfigureColumns =
     !readOnly && view !== null && onConfigChange !== undefined && database.page.lock !== 'all';
   const hasSort = view ? readSorts(view.config, database.properties).length > 0 : false;
-  const canDragRows = !readOnly && database.page.lock !== 'all' && !hasSort;
+  const canDragRows = !readOnly && database.page.lock !== 'all';
+  const tableRef = useRef<HTMLDivElement>(null);
+  const rowOut = useRowOut(database, rows, tableRef);
 
   // The app does not use the React Compiler; rows are memoised by hand instead.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -127,16 +130,18 @@ export function TableView({
   const firstRowIndex = useMemo(() => items.findIndex((item) => item.kind === 'row'), [items]);
 
   // Rows and cells get functions that never change, so that they stay memoised.
-  const latest = useRef({ setCell, renamePage, items, columns, table });
+  const latest = useRef({ setCell, renamePage, items, columns, table, rowOut });
   useLayoutEffect(() => {
-    latest.current = { setCell, renamePage, items, columns, table };
+    latest.current = { setCell, renamePage, items, columns, table, rowOut };
   });
+  const canMoveOut = rowOut.available;
   const actions = useMemo<TableActions>(
     () => ({
       tableId,
       setCell: (rowId, propertyId, value) => latest.current.setCell(rowId, propertyId, value),
       renameRow: (rowId, title) => latest.current.renamePage(rowId, title),
       deleteRow: setRowToDelete,
+      moveOut: canMoveOut ? (rowId) => void latest.current.rowOut.move(rowId) : undefined,
       toggleRow: (rowId) =>
         setChosen((current) => {
           const next = new Set(current);
@@ -156,7 +161,7 @@ export function TableView({
         }
       },
     }),
-    [tableId],
+    [tableId, canMoveOut],
   );
   const toggleGroup = useMemo(
     () => (id: string, expanded: boolean) =>
@@ -228,7 +233,10 @@ export function TableView({
     const targetGroup = visibleRowGroups.get(visibleRowIds[to] ?? '');
     if (sourceGroup !== targetGroup) return;
     const request = rowMoveAfterReorder(visibleRowIds, from, to);
-    if (request && canDragRows && unlockedRowIds.has(request.rowId)) moveRow.mutate(request);
+    // A sort decides the order itself.
+    if (request && canDragRows && !hasSort && unlockedRowIds.has(request.rowId)) {
+      moveRow.mutate(request);
+    }
   };
   const widthChange = (id: string, width: number, done: boolean) => {
     if (done) {
@@ -248,8 +256,8 @@ export function TableView({
 
   return (
     <TableActionsContext.Provider value={actions}>
-      <TableDragProvider onReorder={reorder}>
-        <div className="relative">
+      <TableDragProvider onReorder={reorder} rowsOut={rowOut.drag}>
+        <div ref={tableRef} className="relative">
           {/* Floats over the tabs, so that selecting a row moves nothing. */}
           {selection.length > 0 ? (
             <div
@@ -440,8 +448,21 @@ export function TableView({
               ) : null}
             </div>
           </section>
+          {rowOut.failed ? (
+            <p role="alert" className="text-destructive text-sm">
+              {t('databases.table.moveOutFailed')}
+            </p>
+          ) : null}
         </div>
       </TableDragProvider>
+      <ConfirmDialog
+        open={rowOut.asked !== null}
+        title={t('databases.table.moveOutTitle')}
+        description={t('databases.table.moveOutDescription', { count: rowOut.asked?.linked ?? 0 })}
+        confirmLabel={t('databases.table.moveOut')}
+        onConfirm={rowOut.confirm}
+        onCancel={rowOut.cancel}
+      />
       <ConfirmDialog
         open={deletingChosen}
         title={t('databases.table.deleteSelectedTitle', { count: selection.length })}

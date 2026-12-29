@@ -22,6 +22,7 @@
     "@blocknote/core": "^0.58.0",
     "@blocknote/react": "^0.58.0",
     "@blocknote/shadcn": "^0.58.0",
+    "@dnd-kit/dom": "~0.5.4",
     "@dnd-kit/helpers": "~0.5.4",
     "@dnd-kit/react": "~0.5.4",
     "@tanstack/react-query": "^5.108.9",

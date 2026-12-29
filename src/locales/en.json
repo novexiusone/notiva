@@ -187,7 +187,12 @@
         "select": "Select",
         "relation": "Relation"
       },
-      "noMatches": "No rows match the filters"
+      "noMatches": "No rows match the filters",
+      "moveOut": "Move to page",
+      "moveOutTitle": "Move the row out of the database?",
+      "moveOutDescription_one": "{{count}} row links to it. That link is removed.",
+      "moveOutDescription_other": "{{count}} rows link to it. Those links are removed.",
+      "moveOutFailed": "The row could not be moved."
     },
     "views": {
       "icon": "Choose an icon",

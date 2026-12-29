@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { dragByHandle } from './blockDrag';
+import { dragToPoint } from './support/drag';
 
 const editor = (page: Page) => page.locator('.bn-editor');
 const title = (page: Page) => page.getByRole('main').getByRole('textbox', { name: 'Page title' });
@@ -588,4 +589,39 @@ test('rows of an inline database can be selected, with their boxes inside the bl
   const inside = (await box.boundingBox())!;
   const edge = (await block.boundingBox())!;
   expect(inside.x).toBeGreaterThanOrEqual(edge.x);
+});
+
+test('a row is moved out of an embedded database into the page', async ({ page }) => {
+  await seed(page);
+  const handle = embedded(page).getByRole('button', { name: 'Drag Write spec' });
+  const below = (await paragraphs(page).filter({ hasText: 'Below' }).boundingBox())!;
+  await handle.hover();
+  await dragToPoint(page, handle, { x: below.x + 80, y: below.y + below.height - 2 });
+
+  await expect(bodyRows(embedded(page))).toHaveCount(1);
+  await expect
+    .poll(async () => (await outline(page)).filter((line) => line !== 'p:'))
+    .toEqual(['p:Above', 'db:db', 'p:Below', expect.stringContaining('Write spec')]);
+  // An ordinary page shows in the sidebar; a row does not.
+  await page.getByRole('treeitem').getByRole('button', { name: 'Expand' }).click();
+  await expect(treeRow(page, 'Write spec')).toBeVisible();
+
+  await page.waitForTimeout(AUTOSAVE);
+  await page.reload();
+  await expect(bodyRows(embedded(page))).toHaveCount(1);
+  await editor(page).getByRole('link', { name: 'Write spec' }).click();
+  await expect(title(page)).toHaveValue('Write spec');
+  await expect(editor(page)).toContainText('Notes: First draft');
+});
+
+test('"Move to page" puts the link after the database block', async ({ page }) => {
+  await seed(page);
+
+  await embedded(page).getByRole('button', { name: 'Drag Build it' }).click();
+  await page.getByRole('menuitem', { name: 'Move to page' }).click();
+
+  await expect(bodyRows(embedded(page))).toHaveCount(1);
+  await expect
+    .poll(async () => (await outline(page)).filter((line) => line !== 'p:'))
+    .toEqual(['p:Above', 'db:db', expect.stringContaining('Build it'), 'p:Below']);
 });

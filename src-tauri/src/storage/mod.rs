@@ -13,6 +13,7 @@ mod migrations;
 pub(crate) mod pages;
 mod properties;
 mod relations;
+mod row_out;
 mod rows;
 mod search;
 mod trash;

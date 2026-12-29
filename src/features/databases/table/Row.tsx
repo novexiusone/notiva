@@ -1,4 +1,3 @@
-import { GripVertical } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumn } from '@/features/databases/useDatabaseTable';
@@ -7,6 +6,7 @@ import type { PageLock, Row } from '@/lib/commands';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { PropertyCell, TitleCell } from './Cell';
+import { RowHandle } from './RowHandle';
 import { useTableActions } from './tableActions';
 import { columnWidth, ROW_HEIGHT } from './layout';
 
@@ -88,24 +88,13 @@ export const TableRow = memo(function TableRow({
         )}
       >
         {canDrag ? (
-          <button
-            ref={handleRef}
-            type="button"
-            aria-label={t('databases.table.dragRow', {
-              title: row.title || t('pages.untitled'),
-            })}
-            onKeyDown={(event) => {
-              const by = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
-              if (by !== 0) {
-                event.preventDefault();
-                event.stopPropagation();
-                onKeyboardMove(by);
-              }
-            }}
-            className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/60 flex h-6 w-6 cursor-grab items-center justify-center rounded-sm outline-none focus-visible:ring-2 active:cursor-grabbing"
-          >
-            <GripVertical size={16} aria-hidden />
-          </button>
+          <RowHandle
+            rowId={row.id}
+            title={row.title || t('pages.untitled')}
+            handleRef={handleRef}
+            locked={lock !== 'none'}
+            onKeyboardMove={onKeyboardMove}
+          />
         ) : null}
         <Checkbox
           checked={selected}

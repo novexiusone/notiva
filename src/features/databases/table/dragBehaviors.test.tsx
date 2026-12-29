@@ -41,7 +41,7 @@ function seed({
 }
 
 describe('table drag affordances', () => {
-  it('offers row handles only without a sort', async () => {
+  it('keeps the row handles in a sorted view, for their menu', async () => {
     renderApp(seed());
     expect(await screen.findByRole('button', { name: 'Drag Write spec' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Drag Build it' })).toBeInTheDocument();
@@ -53,9 +53,7 @@ describe('table drag affordances', () => {
       }),
     );
     await screen.findByRole('grid', { name: 'Tasks' });
-    expect(
-      screen.queryByRole('button', { name: /^Drag (Write spec|Build it)$/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Drag Write spec' })).toBeInTheDocument();
   });
 
   it('offers no row move for a locked row or database', async () => {
@@ -68,6 +66,20 @@ describe('table drag affordances', () => {
     renderApp(seed({ databaseLock: 'all' }));
     await screen.findByRole('grid', { name: 'Tasks' });
     expect(screen.queryByRole('button', { name: /^Drag / })).not.toBeInTheDocument();
+  });
+
+  it('moves a row out of its database from the menu of its handle', async () => {
+    const { user } = renderApp(seed());
+
+    await user.click(await screen.findByRole('button', { name: 'Drag Write spec' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Move to page' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('row', { name: 'Write spec' })).not.toBeInTheDocument(),
+    );
+    const moved = (await commands.listPages()).find((entry) => entry.id === 'one');
+    // The database is at the top level, so that is where the page goes.
+    expect(moved).toMatchObject({ databaseId: null, parentId: null });
   });
 
   it('resizes a column with the keyboard and stores its width in the view', async () => {
