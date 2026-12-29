@@ -60,7 +60,7 @@ test('deleting a page asks first and takes its subpages along', async ({ page })
   await page.getByRole('menuitem', { name: 'Delete' }).click();
 
   const dialog = page.getByRole('alertdialog');
-  await expect(dialog).toContainText('This also deletes 1 subpage.');
+  await expect(dialog).toContainText('This also moves 1 subpage to the trash');
   await dialog.getByRole('button', { name: 'Delete' }).click();
 
   await expect(rows(page)).toHaveText(['Keep me']);
@@ -283,4 +283,44 @@ test('a cover is chosen from the gallery and changed again', async ({ page }) =>
   await page.getByRole('button', { name: 'Harbor' }).click();
   await expect(cover).toHaveCSS('background-image', /linear-gradient/);
   await expect(main.getByRole('button', { name: 'Reposition' })).toHaveCount(0);
+});
+
+test('a deleted page is brought back from the trash', async ({ page }) => {
+  await page.getByRole('button', { name: 'New page' }).click();
+  const title = page.getByRole('main').getByRole('textbox', { name: 'Page title' });
+  await title.fill('Draft');
+  await title.press('Enter');
+  await page.getByRole('button', { name: 'Page actions' }).last().click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('treeitem', { name: 'Draft' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Trash' }).click();
+  const trash = page.getByRole('dialog', { name: 'Trash' });
+  await trash.getByRole('button', { name: 'Restore: Draft' }).click();
+  await expect(trash.getByText('The trash is empty')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('treeitem', { name: 'Draft' })).toBeVisible();
+});
+
+test('an earlier version of a page is restored from its history', async ({ page }) => {
+  await page.getByRole('button', { name: 'New page' }).click();
+  const title = page.getByRole('main').getByRole('textbox', { name: 'Page title' });
+  await title.fill('Draft');
+  await title.press('Enter');
+  const editor = page.getByRole('main').locator('.bn-editor');
+  await page.keyboard.type('first');
+  // Saved once before there is anything to keep, then once more over it.
+  await page.waitForTimeout(800);
+  await page.keyboard.type(' second');
+  await page.waitForTimeout(800);
+
+  await page.getByRole('button', { name: 'Page actions' }).last().click();
+  await page.getByRole('menuitem', { name: 'Version history' }).click();
+  const panel = page.getByRole('dialog', { name: 'Version history' });
+  await panel.getByRole('button', { name: /^Restore: / }).click();
+
+  await expect(panel).toBeHidden();
+  await expect(editor).toHaveText('first');
 });

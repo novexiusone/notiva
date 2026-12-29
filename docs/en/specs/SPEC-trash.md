@@ -43,6 +43,20 @@ Deleting is no longer final. A deleted page, with its subpages and, for a databa
 
 The exclusive section lasts as long as the move, so writes to other pages wait for it; they are delayed, never lost. The time is linear in the number of pages and dominated by the existing cascade delete (see the measurements below). For small entries it is milliseconds. For large databases (thousands of rows) it can take seconds: the UI should show an indeterminate busy state while `delete_page` or `restore_page` is pending and may use `pageCount` of `list_trash` as the size. A progress event (`{ entryId, phase: 'copy' | 'delete' | 'restore', done, total }`, emitted per group of 200 pages) can be added without changing the commands; it is not part of this change.
 
+## Trash view
+
+"Trash" in the sidebar, below Home, opens a dialog with the trashed pages, the most recently deleted first: icon, title, how many pages the entry holds when more than one, and when it was deleted.
+
+- **Restore** brings an entry back. Restoring a row whose database is still in the trash says to restore the database first.
+- **Delete permanently** and **Empty trash** ask before they act; neither can be undone.
+- **Keep deleted pages for** sets the retention: 7, 30, 90 or 365 days, or until deleted by hand.
+- While an operation runs, the buttons of the dialog are disabled.
+- The confirmation for deleting a page or rows says that they move to the trash.
+
+## Version history panel
+
+"Version history" in the page menu opens a panel with the versions of the page, newest first: date, the start of the text and the number of blocks. **Restore** puts a version back into the open page; no confirmation, because the replaced state is kept as a version. A locked page offers no restore. A database has no content of its own and no entry. Rows opened inside a table have no entry either; open the row as a page.
+
 ## Commands
 
 | Command                   | Arguments              | Returns                             |
@@ -135,7 +149,6 @@ Delete and restore scale linearly (about 1.2 ms and 0.19 ms per row with a block
 
 ## Not in this work package
 
-- The user interface: a trash view with restore, delete and empty; the retention setting; the version history panel; changing the delete confirmation text from "final" to "moves to the trash" (`SPEC-pages.md` still says deleting is final).
 - Removing image files that no block references any more.
 - Versions of a page's title, cover or cells; a manual "save version" command; restoring a version into a new page.
 

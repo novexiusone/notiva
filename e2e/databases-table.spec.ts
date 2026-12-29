@@ -225,7 +225,7 @@ test('rows are added, edited in every type, opened and deleted', async ({ page }
   await row(page, 'Build it').getByRole('button', { name: 'Row actions' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
   await expect(dialog(page)).toContainText('Delete “Build it”?');
-  await expect(dialog(page)).toContainText('This cannot be undone.');
+  await expect(dialog(page)).toContainText('where you can restore it');
   await dialog(page).getByRole('button', { name: 'Delete' }).click();
   await expect.poll(() => rowNames(page)).toEqual(['Write spec', 'Release it']);
 

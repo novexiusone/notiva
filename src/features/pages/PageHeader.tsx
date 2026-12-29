@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { formatDistanceToNow } from 'date-fns';
 import { de as dateFnsDe, enUS as dateFnsEn } from 'date-fns/locale';
-import { Download, MoreHorizontal, MoveHorizontal, Star, Trash2 } from 'lucide-react';
+import { Download, History, MoreHorizontal, MoveHorizontal, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { setFullWidth, useFullWidth } from '@/features/pages/fullWidth';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ExportPanel } from '@/features/export/ExportPanel';
 import { Breadcrumbs } from '@/features/pages/Breadcrumbs';
+import { VersionPanel } from '@/features/pages/VersionPanel';
 import { AppearanceMenuItems } from '@/features/pages/PageAppearance';
 import { DeletePageDialog } from '@/features/pages/DeletePageDialog';
 import { PageLockButton, PageLockMenuItems } from '@/features/pages/PageLock';
@@ -34,6 +35,7 @@ export function PageHeader({
   beforeLock,
   onChooseIcon,
   onChooseBanner,
+  history,
 }: {
   page: Page;
   pages: Page[];
@@ -41,6 +43,8 @@ export function PageHeader({
   beforeLock: () => Promise<boolean>;
   onChooseIcon: () => void;
   onChooseBanner: () => void;
+  /** Set for a page with content of its own, which therefore has versions. */
+  history?: { beforeRestore: () => Promise<boolean>; onRestored: () => void };
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -51,6 +55,7 @@ export function PageHeader({
   const [afterClose, setAfterClose] = useState<(() => void) | null>(null);
   const [pendingDelete, setPendingDelete] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const fullWidth = useFullWidth(page.id);
 
   const edited = new Date(page.updatedAt);
@@ -117,6 +122,12 @@ export function PageHeader({
                 {t('pages.fullWidth')}
               </DropdownMenuCheckboxItem>
               <DropdownMenuSeparator />
+              {history ? (
+                <DropdownMenuItem onSelect={later(() => setShowHistory(true))}>
+                  <History aria-hidden />
+                  {t('versions.menu')}
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem onSelect={later(() => setExporting(true))}>
                 <Download aria-hidden />
                 {t('export.menu')}
@@ -139,6 +150,15 @@ export function PageHeader({
         pageId={page.id}
         title={page.title}
       />
+      {history ? (
+        <VersionPanel
+          open={showHistory}
+          onOpenChange={setShowHistory}
+          pageId={page.id}
+          readOnly={readOnly}
+          {...history}
+        />
+      ) : null}
       <DeletePageDialog
         page={pendingDelete ? { title: page.title, ...countDescendants(pages, page.id) } : null}
         onCancel={() => setPendingDelete(false)}
