@@ -8,7 +8,9 @@
     "noFavourites": "Noch keine Favoriten",
     "pagesMenu": "Weiteres erstellen",
     "noPages": "Noch keine Seiten",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "hide": "Seitenleiste ausblenden",
+    "show": "Seitenleiste einblenden"
   },
   "home": {
     "title": "Start",
@@ -131,6 +133,17 @@
       "searchRows": "Zeilen suchen",
       "loadingRows": "Zeilen werden geladen…",
       "noRows": "Keine Zeilen gefunden"
+    },
+    "calendar": {
+      "dateProperty": "Datums-Eigenschaft",
+      "chooseDate": "Datums-Eigenschaft wählen",
+      "noDateProperties": "Füge in der Tabelle eine Datums-Eigenschaft hinzu, um den Kalender zu nutzen.",
+      "previousMonth": "Voriger Monat",
+      "nextMonth": "Nächster Monat",
+      "today": "Heute",
+      "createOn": "Zeile am {{date}} anlegen",
+      "withoutDate_one": "{{count}} Zeile ohne Datum",
+      "withoutDate_other": "{{count}} Zeilen ohne Datum"
     },
     "table": {
       "selectRow": "{{title}} auswählen",
@@ -259,6 +272,16 @@
       "collapse": "Zuklappen",
       "expand": "Aufklappen"
     },
+    "kanban": {
+      "board": "Kanban-Board",
+      "settings": "Board-Einstellungen",
+      "chooseGroup": "Auswahl-Property wählen",
+      "setup": "Wähle eine Auswahl-Property, um dieses Board zu gruppieren.",
+      "createSelect": "Auswahl-Property anlegen",
+      "selectName": "Status",
+      "columns": "Spalten",
+      "dragCard": "{{title}} ziehen"
+    },
     "row": {
       "properties": "Eigenschaften",
       "empty": "Leer",
@@ -314,7 +337,6 @@
   },
   "export": {
     "page": "Als Markdown exportieren …",
-    "all": "Alle Seiten exportieren …",
     "chooseFolder": "Zielordner für den Export wählen",
     "done_one": "{{count}} Seite nach {{directory}} exportiert",
     "done_other": "{{count}} Seiten nach {{directory}} exportiert",
@@ -326,5 +348,47 @@
     "markdown": "Markdown",
     "run": "Exportieren",
     "close": "Schließen"
+  },
+  "updates": {
+    "available": "Update verfügbar",
+    "ready": "Notiva {{version}} kann installiert werden.",
+    "view": "Update ansehen",
+    "later": "Später",
+    "versions": "Notiva {{version}} ist verfügbar. Du hast {{current}}.",
+    "notes": "Neuerungen",
+    "install": "Installieren und neu starten",
+    "retry": "Erneut versuchen",
+    "downloading": "Update wird geladen …",
+    "downloadingPercent": "Update wird geladen … {{percent}} %",
+    "restarting": "Installiert. Notiva startet neu …",
+    "failed": "Das Update ist fehlgeschlagen: {{message}}",
+    "autoCheck": "Automatisch nach Updates suchen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "sections": "Bereiche der Einstellungen",
+    "groups": {
+      "app": "App"
+    },
+    "preferences": {
+      "title": "Präferenzen",
+      "description": "Lege fest, wie Notiva auf diesem Gerät aussieht und sich verhält",
+      "appearance": "Darstellung",
+      "theme": "Design",
+      "themeDescription": "Wähle ein Design für Notiva auf diesem Gerät",
+      "themes": {
+        "system": "System",
+        "light": "Hell",
+        "dark": "Dunkel"
+      },
+      "system": "System",
+      "languageGroup": "Sprache",
+      "language": "Sprache",
+      "languageDescription": "Wähle die Sprache von Notiva",
+      "data": "Daten",
+      "exportAll": "Alle Seiten exportieren",
+      "export": "Exportieren…",
+      "exportDescription": "Alle Seiten als Markdown in einen Ordner speichern"
+    }
   }
 }

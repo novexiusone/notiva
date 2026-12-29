@@ -845,7 +845,11 @@ describe('the views of a database', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add a view' }));
     // Only the types this version can show are offered.
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Table']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Table',
+      'Board',
+      'Calendar',
+    ]);
     await user.click(screen.getByRole('menuitem', { name: 'Table' }));
 
     await waitFor(async () => expect(await tab('Table')).toHaveAttribute('aria-selected', 'true'));
@@ -883,6 +887,28 @@ describe('the views of a database', () => {
     ]);
   });
 
+  it('changes the layout of a view in place from its settings', async () => {
+    const { user } = renderApp({ ...withViews, views: [view('v1', 'All', 0)] });
+    await grid();
+
+    const panel = await openSettings(user, /^Layout/);
+    expect(within(panel).getByRole('button', { name: 'Table' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await user.click(within(panel).getByRole('button', { name: 'Board' }));
+
+    expect(await screen.findByRole('region', { name: 'Kanban board' })).toBeInTheDocument();
+    expect(screen.queryByRole('grid')).toBeNull();
+    expect(await tab('All')).toBeInTheDocument();
+    await waitFor(async () =>
+      expect((await storedView('v1'))?.config).toMatchObject({
+        type: 'kanban',
+        groupPropertyId: 'status',
+      }),
+    );
+  });
+
   it('cannot delete the last view', async () => {
     const { user } = renderApp({ ...withViews, views: [view('v1', 'All', 0)] });
 
@@ -892,19 +918,18 @@ describe('the views of a database', () => {
   });
 
   it('shows a notice for a view type this version cannot show yet', async () => {
-    const kanban: ViewConfig = {
+    // Every type in ViewConfig can be shown now, so a newer version's type stands in.
+    const gallery = {
       version: 1,
-      type: 'kanban',
+      type: 'gallery',
       filters: [],
       sorts: [],
       properties: [],
-      groupPropertyId: 'status',
-      hiddenGroups: [],
-    };
+    } as unknown as ViewConfig;
     renderApp({
       ...withViews,
-      views: [view('v1', 'All', 0), view('k', 'Board', 1, kanban)],
-      path: '/page/db?view=k',
+      views: [view('v1', 'All', 0), view('g', 'Gallery', 1, gallery)],
+      path: '/page/db?view=g',
     });
 
     expect(await screen.findByRole('status')).toHaveTextContent(

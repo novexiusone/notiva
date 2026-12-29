@@ -65,6 +65,7 @@ src/                      → React app
   components/ui/          → shadcn/ui components (generated, edited in place)
   lib/commands.ts         → the only place that calls `invoke`
   lib/i18n.ts             → i18next setup
+  lib/preferences.ts      → theme and language of this device
   lib/utils.ts            → `cn` for merging class names
   locales/en.json, de.json
   styles/globals.css      → Tailwind import and theme variables
@@ -83,13 +84,28 @@ Tests live next to the code they test (`Sidebar.test.tsx`, `#[cfg(test)]` module
 ## Design
 
 - Background `#0F0F0F` (dark) and `#F2F2F2` (light). Sidebar, hover, card and border colours are derived from the background and defined as CSS variables in `globals.css`.
-- The colour scheme follows the system through `prefers-color-scheme` and reacts to changes while the app is running. There is no manual switch yet.
+- The theme is System (default), Light or Dark, chosen in the settings. `src/lib/preferences.ts` sets `data-theme` on `<html>` to the resolved scheme; the dark values in `globals.css` and Tailwind's `dark:` variant key off that attribute, not off the media query. System follows `prefers-color-scheme` live. So a dark theme does not flash light on start, `public/theme.js`, a classic script in the `<head>` of `index.html` (the CSP blocks inline scripts), sets `data-theme` before the first paint. The native window follows the choice through `setTheme` (`core:window:allow-set-theme`), so the macOS window buttons and the Windows and Linux title bars match.
 - Left sidebar, top to bottom: search (shows `⌘K`), home, page tree placeholder, settings at the bottom.
+
+## Settings
+
+The settings entry opens a large dialog like Notion's: a list of sections on the left, grouped under headings, and the open section on the right with a title, a short description and its options in groups separated by a rule. Each option is a row with a label and a description on the left and the control on the right.
+
+For 1.0.0 there is one section, **Preferences** (#236):
+
+- **Appearance**: Theme, with System, Light and Dark.
+- **Language**: Language, with System, English and Deutsch. Each language is named in itself.
+- **Data**: Export all pages as Markdown (moved here from the settings menu).
+
+Preferences belong to the device and live in local storage (`notiva.theme`, `notiva.language`; nothing stored means System). They apply at once, before the first render on start.
+
+After 1.0.0 the list grows: profiles, which are separate workspaces each with their own pages and settings (#237), a Profile section with icon packs (#136), import and export (#24) and customization with custom themes (#122), and a Features section with Notiva AI, Connections, Notiva MCP and Cloud (#238).
+
 - Main area: content column with a narrow reading width (max 720 px), large title.
 - Subtle borders instead of shadows, small radii, hardly any accent colour.
 - Lucide icons at 16 px in the sidebar and 20 px in toolbars, same stroke width everywhere. No emojis as icons.
 - Only text that is written can be selected: the editor, text fields and cells while they are edited. Labels, menus, buttons and the sidebar cannot, as in a native app.
-- On macOS the window uses the overlay title bar so the sidebar reaches the top edge; the top of the sidebar is a drag region. Windows and Linux get their own title bar handling (#140); the top bar leaves no gap and never collides with the window controls.
+- On macOS the window uses the overlay title bar so the sidebar reaches the top edge; the top of the sidebar is a drag region. The window buttons are placed with `trafficLightPosition` (x 15, y 24) so they share a centre line with the sidebar toggle in the 44 px top row; AppKit keeps the 14 pt buttons 9 pt above the bottom of their title bar view, so y 24 puts their centre at 22. Windows and Linux get their own title bar handling (#140); the top bar leaves no gap and never collides with the window controls.
 
 ## Platforms
 
@@ -105,8 +121,18 @@ The app builds and runs on macOS, Windows and Linux (#140). What differs per pla
 - `tauri.conf.json` holds what is shared. The bundle targets differ per platform, so they live in `tauri.macos.conf.json`, `tauri.windows.conf.json` and `tauri.linux.conf.json`, which Tauri merges over the shared file on the matching platform. The overlay title bar options (`titleBarStyle`, `hiddenTitle`) are macOS-only and ignored elsewhere, so Windows and Linux windows keep their native title bar and window controls. The top spacing in the sidebar and main area (kept for the macOS window buttons) is not yet platform-aware; that is the UI part of #140.
 - Stored image URLs are always the canonical `notiva-image://localhost/<name>`; they are portable between platforms. WebView2 cannot load a custom scheme directly and serves it as `http://notiva-image.localhost/<name>`, so the frontend converts a stored URL with `convertFileSrc(name, 'notiva-image')` before it is rendered, and the content security policy allows both forms.
 - Paths are built with `Path::join`, never by string concatenation; the app data directory comes from Tauri. File and folder names written by the app (export) must be valid on every file system: no reserved characters, no names Windows reserves (`CON`, `NUL`, `COM1`, ...), no trailing dot or space, unique without regard to case.
-- Builds are unsigned on every platform until #27: macOS Gatekeeper and Windows SmartScreen warn on first start.
+- Builds are unsigned on every platform until #223: macOS Gatekeeper and Windows SmartScreen warn on first start.
 - Not testable on a developer's Mac: the Windows and Linux builds are verified by the CI matrix only.
+
+## Updates
+
+The app updates itself from GitHub Releases through the Tauri updater (#171).
+
+- **Feed:** `https://github.com/novexiusone/notiva/releases/latest/download/latest.json`. GitHub's latest release is never a draft or a prerelease, so those are never offered. The updater offers a release only when its version is newer than the installed one.
+- **Signatures:** every update is signed with the updater key; the app checks it against `plugins.updater.pubkey` in `tauri.conf.json` before installing. This is the Tauri updater signature, separate from code signing (#223). The private key lives only in the repository secret `TAURI_SIGNING_PRIVATE_KEY` (with `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`), never in the repository.
+- **Artifacts:** `bundle.yml` builds with `createUpdaterArtifacts` and attaches the signed updates: `Notiva.app.tar.gz` (macOS, Apple silicon), the NSIS installer (Windows, installed in passive mode) and the AppImage (Linux). The `.deb` is not updated in place. A last job writes `latest.json` from the uploaded `.sig` files. Without the secret the installers are still built, but no feed is published.
+- **Checks:** a few seconds after start and every six hours while the app is open, unless "Check for updates automatically" is off (`notiva.updates.autoCheck` in local storage; on by default). A background check that fails (offline, no feed) stays quiet.
+- **UI:** a found update shows a notice in the bottom left corner of the sidebar, or in the same corner when the sidebar is hidden. "View update" opens a dialog with the new and the installed version, the release notes, the automatic-check checkbox, "Later" and "Install and restart". Installing shows the download progress, then restarts the app. A failure is shown in the dialog and can be retried; the running app is not touched. "Later" hides the notice until a newer version turns up.
 
 ## Code style
 
@@ -174,7 +200,9 @@ pub fn app_info(app: tauri::AppHandle) -> AppInfo {
 - [ ] Background is `#0F0F0F` in dark and `#F2F2F2` in light mode; switching the system setting switches the app (#8)
 - [ ] The sidebar shows search, home, a page tree placeholder and settings at the bottom (#8)
 - [ ] With the system language set to German the UI is German, otherwise English (#8)
+- [ ] The settings dialog switches the theme between System, Light and Dark and the language between System, English and Deutsch, at once and kept after a restart (#236)
 - [ ] The CI workflow runs frontend and Rust checks on every pull request (#9)
+- [ ] A newer stable release is offered in the corner of the sidebar, installed after its signature is checked, and the app restarts into it (#171)
 - [ ] The frontend and Rust checks pass on macOS, Windows and Linux, and a release builds a bundle for each (#140)
 
 ## Open questions

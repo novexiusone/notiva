@@ -72,3 +72,14 @@ export function rememberOpenPage(id: string, open: boolean) {
   else delete state[id];
   write(OPEN_PAGES, JSON.stringify(state));
 }
+
+const SIDEBAR_COLLAPSED = 'notiva.sidebarCollapsed';
+
+/** Whether the sidebar was hidden when the app was used last. */
+export function sidebarCollapsed(): boolean {
+  return read(SIDEBAR_COLLAPSED) === 'true';
+}
+
+export function rememberSidebarCollapsed(collapsed: boolean) {
+  write(SIDEBAR_COLLAPSED, collapsed ? 'true' : null);
+}

@@ -38,9 +38,12 @@ test('a page without subpages is counted as one page', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('every page is exported from the settings menu', async ({ page }) => {
+test('every page is exported from the settings', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('menuitem', { name: 'Export all pages…' }).click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Export…' })
+    .click();
 
   await expect(
     page.getByText('Exported 3 pages to /Users/demo/Documents/Notiva export'),
@@ -51,9 +54,11 @@ test('dismissing the folder dialog exports nothing', async ({ page }) => {
   await page.evaluate(() => window.localStorage.setItem('notiva.fake.dialog', 'cancel'));
 
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('menuitem', { name: 'Export all pages…' }).click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Export…' })
+    .click();
 
-  await expect(page.getByRole('menuitem')).toHaveCount(0);
   await expect(page.getByText(/Exported/)).toHaveCount(0);
   await expect(page.getByText(/export failed/)).toHaveCount(0);
 });
@@ -62,7 +67,10 @@ test('a failed export says why', async ({ page }) => {
   await page.evaluate(() => window.localStorage.setItem('notiva.fake.export', 'fail'));
 
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('menuitem', { name: 'Export all pages…' }).click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Export…' })
+    .click();
 
   await expect(
     page.getByText('The export failed: could not write the export: the disk is full'),

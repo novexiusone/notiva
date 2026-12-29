@@ -18,6 +18,12 @@ describe('curated icon set', () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it('still renders icons stored under a name Lucide has dropped', () => {
+    for (const name of ['Accessibility', 'Bike', 'PersonStanding', 'Unlink']) {
+      expect(lucideIcon(name)).toBeDefined();
+    }
+  });
+
   it('still renders icons outside the curated set', () => {
     expect(lucideIcon('Anvil')).toBeDefined();
   });

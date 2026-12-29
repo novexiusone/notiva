@@ -17,12 +17,18 @@ import { ConfirmDialog } from '@/features/databases/table/ConfirmDialog';
 import { ViewIcon } from '@/features/databases/ViewIcon';
 import { setViewIcon, useViewIcon } from '@/features/databases/viewIcons';
 import {
+  changeViewType,
   columnProperties,
   fromConfig,
   readFilters,
   readSorts,
 } from '@/features/databases/viewState';
-import { viewTypeIcons, viewTypes, type ViewType } from '@/features/databases/viewTypes';
+import {
+  viewTypeIcon,
+  viewTypeIcons,
+  viewTypes,
+  type ViewType,
+} from '@/features/databases/viewTypes';
 import { IconPickerPanel } from '@/features/pages/IconPicker';
 import type { View } from '@/lib/commands';
 import { cn } from '@/lib/utils';
@@ -181,7 +187,7 @@ export function SettingsMenu({
               <NameRow key={`${view.id}:${view.name}`} view={view} onRename={onRename} />
               <div className="flex flex-col">
                 <MenuRow
-                  icon={viewTypeIcons[config.type]}
+                  icon={viewTypeIcon(config.type)}
                   label={t('databases.toolbar.layout')}
                   value={t(`databases.views.types.${config.type}`)}
                   onClick={() => setScreen('layout')}
@@ -238,8 +244,14 @@ export function SettingsMenu({
                     <li key={type}>
                       <button
                         type="button"
-                        // Other layouts come with their views; this one is the one in use.
-                        disabled={type !== config.type}
+                        // The settings are closed to a locked database, so no read-only case here.
+                        disabled={!available}
+                        aria-current={type === config.type ? 'true' : undefined}
+                        onClick={() => {
+                          if (type !== config.type) {
+                            props.onChange(changeViewType(config, type, properties));
+                          }
+                        }}
                         className={cn(
                           'hover:bg-accent flex h-8 w-full items-center gap-2 rounded-sm px-2 text-sm outline-none disabled:opacity-50',
                           !available && 'opacity-50',

@@ -8,7 +8,9 @@
     "noFavourites": "No favourites yet",
     "pagesMenu": "More to create",
     "noPages": "No pages yet",
-    "settings": "Settings"
+    "settings": "Settings",
+    "hide": "Hide sidebar",
+    "show": "Show sidebar"
   },
   "home": {
     "title": "Home",
@@ -131,6 +133,17 @@
       "searchRows": "Search rows",
       "loadingRows": "Loading rows…",
       "noRows": "No rows found"
+    },
+    "calendar": {
+      "dateProperty": "Date property",
+      "chooseDate": "Choose a date property",
+      "noDateProperties": "Add a date property in the table to use the calendar.",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "today": "Today",
+      "createOn": "Create a row on {{date}}",
+      "withoutDate_one": "{{count}} row without a date",
+      "withoutDate_other": "{{count}} rows without a date"
     },
     "table": {
       "selectRow": "Select {{title}}",
@@ -259,6 +272,16 @@
       "collapse": "Collapse",
       "expand": "Expand"
     },
+    "kanban": {
+      "board": "Kanban board",
+      "settings": "Board settings",
+      "chooseGroup": "Choose a select property",
+      "setup": "Choose a select property to group this board.",
+      "createSelect": "Create select property",
+      "selectName": "Status",
+      "columns": "Columns",
+      "dragCard": "Drag {{title}}"
+    },
     "row": {
       "properties": "Properties",
       "empty": "Empty",
@@ -314,7 +337,6 @@
   },
   "export": {
     "page": "Export as Markdown…",
-    "all": "Export all pages…",
     "chooseFolder": "Choose where to put the export",
     "done_one": "Exported {{count}} page to {{directory}}",
     "done_other": "Exported {{count}} pages to {{directory}}",
@@ -326,5 +348,47 @@
     "markdown": "Markdown",
     "run": "Export",
     "close": "Close"
+  },
+  "updates": {
+    "available": "Update available",
+    "ready": "Notiva {{version}} is ready to install.",
+    "view": "View update",
+    "later": "Later",
+    "versions": "Notiva {{version}} is available. You have {{current}}.",
+    "notes": "What's new",
+    "install": "Install and restart",
+    "retry": "Try again",
+    "downloading": "Downloading the update…",
+    "downloadingPercent": "Downloading the update… {{percent}} %",
+    "restarting": "Installed. Notiva restarts…",
+    "failed": "The update failed: {{message}}",
+    "autoCheck": "Check for updates automatically"
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": "Settings sections",
+    "groups": {
+      "app": "App"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "description": "Choose how Notiva looks and behaves on this device",
+      "appearance": "Appearance",
+      "theme": "Theme",
+      "themeDescription": "Choose a theme for Notiva on this device",
+      "themes": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "system": "System",
+      "languageGroup": "Language",
+      "language": "Language",
+      "languageDescription": "Choose the language Notiva uses",
+      "data": "Data",
+      "exportAll": "Export all pages",
+      "export": "Export…",
+      "exportDescription": "Save every page as Markdown in a folder"
+    }
   }
 }

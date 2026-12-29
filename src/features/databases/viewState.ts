@@ -59,6 +59,57 @@ export function emptyViewConfig(type: ViewType): ViewConfig {
   }
 }
 
+/**
+ * The configuration of a view after its layout is changed to `type`. Filters,
+ * sorts and the visible properties stay; what only the old layout had is
+ * dropped. The new layout takes the property it needs from the old one where
+ * that fits, else the first fitting property of the database, else none.
+ */
+export function changeViewType(
+  config: ViewConfig,
+  type: ViewType,
+  properties: readonly Property[],
+): ViewConfig {
+  if (config.type === type) return config;
+  const base = {
+    version: 1 as const,
+    filters: config.filters,
+    sorts: config.sorts,
+    properties: config.properties,
+  };
+  const grouped =
+    config.type === 'table'
+      ? (config.groupBy?.propertyId ?? null)
+      : config.type === 'kanban'
+        ? config.groupPropertyId
+        : null;
+  const ofType = (wanted: Property['type']) =>
+    properties.filter((property) => property.type === wanted).map((property) => property.id);
+  switch (type) {
+    case 'table':
+      return {
+        ...base,
+        type,
+        groupBy:
+          grouped !== null && properties.some((property) => property.id === grouped)
+            ? { propertyId: grouped, collapsed: [] }
+            : null,
+      };
+    case 'kanban': {
+      const selects = ofType('select');
+      return {
+        ...base,
+        type,
+        groupPropertyId:
+          grouped !== null && selects.includes(grouped) ? grouped : (selects[0] ?? null),
+        hiddenGroups: [],
+      };
+    }
+    case 'calendar':
+      return { ...base, type, datePropertyId: ofType('date')[0] ?? null };
+  }
+}
+
 /** A field a view can filter and sort by: the title or a property with a column. */
 export type ViewField = { id: string; property: Property; definition: PropertyTypeDefinition };
 

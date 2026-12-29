@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { page, renderApp } from '@/test/renderApp';
+import { shortcutLabel } from '@/lib/platform';
 
 /** The page tree, once the app has rendered and the pages have loaded. */
 function tree() {
@@ -14,10 +15,29 @@ describe('sidebar', () => {
   it('shows search, home, settings and the app version', async () => {
     renderApp();
 
-    expect(await screen.findByRole('button', { name: /Search/ })).toHaveTextContent('⌘K');
+    expect(await screen.findByRole('button', { name: /Search/ })).toHaveTextContent(
+      shortcutLabel('K'),
+    );
     expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
     expect(await screen.findByText('v0.0.0-fake')).toBeInTheDocument();
+  });
+
+  it('hides and shows the sidebar with its button and the shortcut, and remembers it', async () => {
+    const { user } = renderApp();
+
+    await user.click(await screen.findByRole('button', { name: 'Hide sidebar' }));
+    expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
+    expect(window.localStorage.getItem('notiva.sidebarCollapsed')).toBe('true');
+
+    await user.click(screen.getByRole('button', { name: 'Show sidebar' }));
+    expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
+
+    await user.keyboard('{Control>}\\{/Control}');
+    expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
+    await user.keyboard('{Control>}\\{/Control}');
+    expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('notiva.sidebarCollapsed')).toBeNull();
   });
 
   it('says so when there are no pages', async () => {
