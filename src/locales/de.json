@@ -510,5 +510,10 @@
     "locked": "Entsperre die Seite, um eine Version wiederherzustellen.",
     "failed": "Die Version konnte nicht wiederhergestellt werden.",
     "loadFailed": "Die Versionen konnten nicht geladen werden."
+  },
+  "tabs": {
+    "label": "Geöffnete Seiten",
+    "openInNew": "In neuem Tab öffnen",
+    "close": "{{title}} schließen"
   }
 }

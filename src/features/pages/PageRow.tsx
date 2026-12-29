@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { PageIcon } from '@/features/pages/PageIcon';
 import { PageRowActionsContext } from '@/features/pages/pageRowActions';
+import { wantsNewTab } from '@/features/tabs/useOpenInNewTab';
 import type { PageNode } from '@/features/pages/tree';
 import { cn } from '@/lib/utils';
 
@@ -33,7 +34,10 @@ export function PageRow({ node, style, dragHandle }: NodeRendererProps<PageNode>
     <div
       ref={dragHandle}
       style={{ ...style, paddingLeft: indent + 6 }}
-      onClick={() => actions?.open(node.id)}
+      onClick={(event) =>
+        wantsNewTab(event) ? actions?.openInNewTab(node.id) : actions?.open(node.id)
+      }
+      onAuxClick={(event) => event.button === 1 && actions?.openInNewTab(node.id)}
       className={cn(
         'group text-muted-foreground hover:bg-accent hover:text-foreground mx-2 flex h-7 cursor-default items-center gap-1 rounded-sm pr-1 text-sm',
         (isOpenPage || node.willReceiveDrop) && 'bg-accent text-foreground',
@@ -99,6 +103,9 @@ export function PageRow({ node, style, dragHandle }: NodeRendererProps<PageNode>
               movedFocus.current = false;
             }}
           >
+            <DropdownMenuItem onSelect={() => actions?.openInNewTab(node.id)}>
+              {t('tabs.openInNew')}
+            </DropdownMenuItem>
             <DropdownMenuItem
               disabled={locked}
               onSelect={() => {

@@ -342,3 +342,36 @@ test('a coloured icon survives a reload', async ({ page }) => {
   await page.reload();
   await expect(icon).toHaveAttribute('style', /--icon-red/);
 });
+
+test('pages open in tabs that survive a reload', async ({ page }) => {
+  const main = page.getByRole('main');
+  for (const name of ['One', 'Two']) {
+    await page.getByRole('button', { name: 'New page' }).click();
+    await main.getByRole('textbox', { name: 'Page title' }).fill(name);
+  }
+  const bar = page.getByRole('tablist', { name: 'Open pages' });
+  await expect(bar).toBeHidden();
+
+  await page
+    .getByRole('treeitem')
+    .filter({ hasText: 'One' })
+    .click({ modifiers: ['Meta'] });
+  await expect(bar.getByRole('tab')).toHaveText(['Two', 'One']);
+  await bar.getByRole('tab', { name: 'Two' }).click();
+  await expect(main.getByRole('textbox', { name: 'Page title' })).toHaveValue('Two');
+
+  // Dragged past its neighbour, a tab changes places.
+  const first = (await bar.getByRole('tab', { name: 'Two' }).boundingBox())!;
+  const second = (await bar.getByRole('tab', { name: 'One' }).boundingBox())!;
+  await page.mouse.move(first.x + 10, first.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(second.x + second.width - 10, second.y + 10, { steps: 10 });
+  await page.mouse.up();
+  await expect(bar.getByRole('tab')).toHaveText(['One', 'Two']);
+
+  await page.reload();
+  await expect(bar.getByRole('tab')).toHaveText(['One', 'Two']);
+  await bar.getByRole('button', { name: 'Close Two' }).click();
+  await expect(bar).toBeHidden();
+  await expect(main.getByRole('textbox', { name: 'Page title' })).toHaveValue('One');
+});

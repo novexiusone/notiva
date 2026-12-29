@@ -510,5 +510,10 @@
     "locked": "Unlock the page to restore a version.",
     "failed": "The version could not be restored.",
     "loadFailed": "The versions could not be loaded."
+  },
+  "tabs": {
+    "label": "Open pages",
+    "openInNew": "Open in new tab",
+    "close": "Close {{title}}"
   }
 }

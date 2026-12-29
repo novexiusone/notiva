@@ -17,6 +17,7 @@ import {
   usePages,
   useRenamePage,
 } from '@/features/pages/api';
+import { useOpenInNewTab } from '@/features/tabs/useOpenInNewTab';
 import { useExport } from '@/features/export/useExport';
 import { DeletePageDialog } from '@/features/pages/DeletePageDialog';
 import { PageRow } from '@/features/pages/PageRow';
@@ -59,6 +60,7 @@ export function PageTree() {
   const movePage = useMovePage();
   const deletePage = useDeletePage();
   const exportMarkdown = useExport();
+  const openInNewTab = useOpenInNewTab();
   const tree = useRef<TreeApi<PageNode>>(null);
   const createdFromMenu = useRef(false);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
@@ -111,6 +113,7 @@ export function PageTree() {
   const actions = {
     openPageId,
     open,
+    openInNewTab,
     addSubpage: (id: string) => void create(id),
     addDatabase: (id: string) => void create(id, 'database'),
     remove: setPendingDelete,

@@ -22,6 +22,16 @@ No pages, no editor and no database yet. The sidebar tree and the main area show
 
 Routing and client state (Zustand) are added by the first module that needs them.
 
+### Tabs (#132)
+
+- A row of tabs below the top bar holds the open pages. It shows from two tabs on; with one, the app looks as before.
+- Opening a page shows it in the current tab. **Open in new tab** in the page menu of the tree, or a click with Cmd (Ctrl) or the middle button on a page in the tree or the favourites, adds a tab after the current one. A page is in one tab only; opening it again switches to that tab.
+- A tab shows the icon and the title, and is closed with its button or the middle button. Closing the current tab shows its neighbour; closing the last one opens the start page. Deleted pages leave their tabs.
+- Ctrl+Tab and Ctrl+Shift+Tab switch tabs. Arrow keys move between focused tabs, with Alt they move the tab. Dragging reorders. Cmd+W stays with the window.
+- The tabs and their order are remembered on the machine.
+- A new tab slides in and the page fades in on a switch, unless reduced motion is set.
+- The start page, settings and search are no tabs.
+
 ## Commands
 
 The `justfile` is the entry point. `just` lists every recipe; the ones used most:
