@@ -28,6 +28,62 @@ const LEGACY: Record<string, string> = {
 export const ICONS_BY_NAME = icons as Record<string, LucideIcon | undefined>;
 const byName = ICONS_BY_NAME;
 
+/** The named icon colours, in the order offered. They follow the theme. */
+export const ICON_COLORS = [
+  'gray',
+  'brown',
+  'yellow',
+  'orange',
+  'green',
+  'blue',
+  'purple',
+  'pink',
+  'red',
+] as const;
+
+export type IconColor = (typeof ICON_COLORS)[number];
+
+const isColor = (value: string) =>
+  (ICON_COLORS as readonly string[]).includes(value) || /^#[0-9a-f]{6}$/i.test(value);
+
+/**
+ * A stored icon taken apart. A Lucide icon may carry a colour after a colon,
+ * `Rocket:red` or `Rocket:#ff8800`; anything else is an emoji and stays whole.
+ */
+export function parseIcon(stored: string): { name: string; color: string | null } {
+  const at = stored.lastIndexOf(':');
+  const name = stored.slice(0, at);
+  const color = stored.slice(at + 1);
+  if (at > 0 && isColor(color) && byName[iconName(name)]) return { name, color };
+  return { name: stored, color: null };
+}
+
+/** How an icon in a colour is stored; `null` is the default colour. */
+export const formatIcon = (name: string, color: string | null) =>
+  color === null ? name : `${name}:${color}`;
+
+/** The CSS value of a stored colour. */
+export const cssColor = (color: string) => (color.startsWith('#') ? color : `var(--icon-${color})`);
+
+/** The packs the picker offers. Lucide icons are stored by their bare name. */
+export const ICON_PACKS = [{ id: 'lucide', name: 'Lucide' }] as const;
+
+/** The skin tone modifiers, light to dark. Tone 0 is the plain emoji. */
+const TONES = ['1F3FB', '1F3FC', '1F3FD', '1F3FE', '1F3FF'];
+
+/** An emoji in a skin tone, where it has one; two people both get it. */
+export function toned(
+  emoji: { unicode: string; skins?: { unicode: string; hexcode: string }[] },
+  tone: number,
+): string {
+  const wanted = TONES[tone - 1];
+  const skin = emoji.skins?.find((candidate) => {
+    const used = candidate.hexcode.match(/1F3F[B-F]/g);
+    return used !== null && used.every((modifier) => modifier === wanted);
+  });
+  return skin?.unicode ?? emoji.unicode;
+}
+
 /** The Lucide name of a stored icon. */
 export const iconName = (stored: string): string => LEGACY[stored] ?? stored;
 

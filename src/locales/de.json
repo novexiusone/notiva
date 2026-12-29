@@ -86,7 +86,34 @@
         "objects": "Objekte",
         "symbols": "Symbole",
         "flags": "Flaggen"
-      }
+      },
+      "skinTone": "Hautton",
+      "tones": {
+        "default": "Standard",
+        "light": "Hell",
+        "mediumLight": "Mittelhell",
+        "medium": "Mittel",
+        "mediumDark": "Mitteldunkel",
+        "dark": "Dunkel"
+      },
+      "color": "Icon-Farbe",
+      "colors": {
+        "default": "Standard",
+        "gray": "Grau",
+        "brown": "Braun",
+        "yellow": "Gelb",
+        "orange": "Orange",
+        "green": "Grün",
+        "blue": "Blau",
+        "purple": "Lila",
+        "pink": "Pink",
+        "red": "Rot",
+        "custom": "Eigene"
+      },
+      "ask": "Jedes Mal fragen",
+      "colorFor": "Farbe für {{name}}",
+      "use": "Diese Farbe verwenden",
+      "pack": "Icon-Paket"
     },
     "cover": {
       "picker": "Cover auswählen",

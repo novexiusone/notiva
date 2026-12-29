@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { useViewIcon } from '@/features/databases/viewIcons';
 import { viewTypeIcon } from '@/features/databases/viewTypes';
-import { ICONS_BY_NAME, iconName } from '@/features/pages/pageIcons';
+import { cssColor, ICONS_BY_NAME, iconName, parseIcon } from '@/features/pages/pageIcons';
 import type { View } from '@/lib/commands';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +16,8 @@ export function ViewIcon({
   className?: string;
 }) {
   const chosen = useViewIcon(view.id);
-  const named = chosen === null ? undefined : ICONS_BY_NAME[iconName(chosen)];
+  const stored = chosen === null ? null : parseIcon(chosen);
+  const named = stored === null ? undefined : ICONS_BY_NAME[iconName(stored.name)];
   if (chosen !== null && !named) {
     return (
       <span
@@ -32,5 +33,6 @@ export function ViewIcon({
     'aria-hidden': true,
     size,
     className,
+    ...(stored?.color ? { style: { color: cssColor(stored.color) } } : {}),
   });
 }

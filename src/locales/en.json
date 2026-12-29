@@ -86,7 +86,34 @@
         "objects": "Objects",
         "symbols": "Symbols",
         "flags": "Flags"
-      }
+      },
+      "skinTone": "Skin tone",
+      "tones": {
+        "default": "Default",
+        "light": "Light",
+        "mediumLight": "Medium-light",
+        "medium": "Medium",
+        "mediumDark": "Medium-dark",
+        "dark": "Dark"
+      },
+      "color": "Icon colour",
+      "colors": {
+        "default": "Default",
+        "gray": "Gray",
+        "brown": "Brown",
+        "yellow": "Yellow",
+        "orange": "Orange",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "pink": "Pink",
+        "red": "Red",
+        "custom": "Custom"
+      },
+      "ask": "Ask every time",
+      "colorFor": "Colour for {{name}}",
+      "use": "Use this colour",
+      "pack": "Icon pack"
     },
     "cover": {
       "picker": "Choose a cover",

@@ -44,6 +44,16 @@
   --select-hue-blue: oklch(0.62 0.12 250);
   --select-hue-purple: oklch(0.6 0.13 305);
   --select-hue-red: var(--destructive);
+  /* The icon colours: mid lightness, readable on both themes. */
+  --icon-gray: var(--muted-foreground);
+  --icon-brown: var(--select-hue-brown);
+  --icon-yellow: var(--select-hue-yellow);
+  --icon-orange: var(--select-hue-orange);
+  --icon-green: var(--select-hue-green);
+  --icon-blue: var(--select-hue-blue);
+  --icon-purple: var(--select-hue-purple);
+  --icon-pink: oklch(0.65 0.17 355);
+  --icon-red: var(--destructive);
   --select-tint: 22%;
   --select-ink: 45%;
 
