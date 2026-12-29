@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Home, Search, Settings } from 'lucide-react';
+import { Home, Search, Settings, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SidebarItem } from '@/components/layout/SidebarItem';
 import { SidebarToggle } from '@/components/layout/SidebarToggle';
 import { Favourites } from '@/features/pages/Favourites';
 import { PageTree } from '@/features/pages/PageTree';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
+import { TrashDialog } from '@/features/trash/TrashDialog';
 import { UpdateNotice } from '@/features/updates/UpdateNotice';
 import { commands } from '@/lib/commands';
 import { isMacOS, shortcutLabel } from '@/lib/platform';
@@ -16,6 +17,7 @@ export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [trashOpen, setTrashOpen] = useState(false);
   const appInfo = useQuery({ queryKey: ['app-info'], queryFn: commands.appInfo, retry: false });
 
   return (
@@ -39,6 +41,8 @@ export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle
           onClick={onSearch}
         />
         <SidebarItem icon={Home} label={t('sidebar.home')} onClick={() => navigate({ to: '/' })} />
+        <SidebarItem icon={Trash2} label={t('sidebar.trash')} onClick={() => setTrashOpen(true)} />
+        <TrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
       </nav>
 
       <Favourites />
