@@ -10,7 +10,8 @@
     "noPages": "No pages yet",
     "settings": "Settings",
     "hide": "Hide sidebar",
-    "show": "Show sidebar"
+    "show": "Show sidebar",
+    "trash": "Trash"
   },
   "home": {
     "title": "Home",
@@ -44,12 +45,12 @@
     "collapse": "Collapse",
     "title": "Page title",
     "deleteTitle": "Delete “{{title}}”?",
-    "deleteDescription": "This cannot be undone.",
-    "deleteDescriptionWithSubpages_one": "This also deletes {{count}} subpage. This cannot be undone.",
-    "deleteDescriptionWithSubpages_other": "This also deletes {{count}} subpages. This cannot be undone.",
-    "deleteDescriptionWithRows_one": "This also deletes {{count}} row. This cannot be undone.",
-    "deleteDescriptionWithRows_other": "This also deletes {{count}} rows. This cannot be undone.",
-    "deleteDescriptionWithSubpagesAndRows": "This also deletes {{subpages}} and {{rows}}. This cannot be undone.",
+    "deleteDescription": "It moves to the trash, where you can restore it.",
+    "deleteDescriptionWithSubpages_one": "This also moves {{count}} subpage to the trash, where you can restore it.",
+    "deleteDescriptionWithSubpages_other": "This also moves {{count}} subpages to the trash, where you can restore them.",
+    "deleteDescriptionWithRows_one": "This also moves {{count}} row to the trash, where you can restore it.",
+    "deleteDescriptionWithRows_other": "This also moves {{count}} rows to the trash, where you can restore them.",
+    "deleteDescriptionWithSubpagesAndRows": "This also moves {{subpages}} and {{rows}} to the trash, where you can restore them.",
     "subpageCount_one": "{{count}} subpage",
     "subpageCount_other": "{{count}} subpages",
     "cancel": "Cancel",
@@ -156,7 +157,7 @@
       "deleteSelected": "Delete selected rows",
       "deleteSelectedTitle_one": "Delete {{count}} row?",
       "deleteSelectedTitle_other": "Delete {{count}} rows?",
-      "deleteSelectedDescription": "The rows and everything in them are deleted.",
+      "deleteSelectedDescription": "The rows and everything in them move to the trash.",
       "rows": "Rows",
       "titleColumn": "Name",
       "noRows": "No rows yet",
@@ -390,5 +391,25 @@
       "export": "Export…",
       "exportDescription": "Save every page as Markdown in a folder"
     }
+  },
+  "trash": {
+    "title": "Trash",
+    "description": "Deleted pages can be brought back from here.",
+    "empty": "The trash is empty",
+    "emptyTrash": "Empty trash",
+    "restore": "Restore",
+    "deleteForever": "Delete permanently",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete “{{title}}” permanently?",
+    "emptyTitle": "Empty the trash?",
+    "permanent": "This cannot be undone.",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages",
+    "retention": "Keep deleted pages for",
+    "days": "{{count}} days",
+    "forever": "Until deleted by hand",
+    "restoreDatabaseFirst": "Restore the database first.",
+    "failed": "That did not work. Try again.",
+    "loadFailed": "The trash could not be loaded."
   }
 }

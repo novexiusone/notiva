@@ -112,7 +112,7 @@ describe('pages', () => {
 
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveTextContent('Delete “Alpha”?');
-    expect(dialog).toHaveTextContent('This also deletes 1 subpage.');
+    expect(dialog).toHaveTextContent('This also moves 1 subpage to the trash');
 
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(within(tree()).getByText('Alpha')).toBeInTheDocument();
