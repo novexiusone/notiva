@@ -10,6 +10,19 @@ const LEGACY: Record<string, string> = {
   folder: 'Folder',
   star: 'Star',
   target: 'Target',
+  // Lucide names that lucide-react no longer lists, by their old names.
+  Accessibility: 'PersonWheelchairMobility',
+  Bike: 'PersonCycling',
+  Link2: 'LinkHorizontal',
+  Link2Off: 'LinkHorizontalOff',
+  Navigation2: 'NavigationVertical',
+  Navigation2Off: 'NavigationVerticalOff',
+  PersonStanding: 'PersonArmsSpread',
+  RectangleLandscapePlay: 'RectangleHorizontalPlay',
+  SquareSplitHorizontal: 'SquareAxisVertical',
+  SquareSplitVertical: 'SquareAxisHorizontal',
+  Unlink: 'LinkBroken',
+  Unlink2: 'LinkHorizontalBroken',
 };
 
 export const ICONS_BY_NAME = icons as Record<string, LucideIcon | undefined>;
@@ -173,8 +186,8 @@ export const ICON_SET: Record<IconCategory, string[]> = {
     'CircleUser',
     'CircleUserRound',
     'Baby',
-    'PersonStanding',
-    'Accessibility',
+    'PersonArmsSpread',
+    'PersonWheelchairMobility',
     'HeartHandshake',
     'HandHeart',
     'Hand',
