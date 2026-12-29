@@ -45,7 +45,7 @@ All of them are named in the project brief or come with shadcn/ui. TanStack Tabl
 - **Create.** "New database" in the menu of the "Pages" header creates a top-level database; "Add database" in a page's row menu creates one below that page. It is titled "Untitled", opened at once and has its title focused. It starts with the title column and no rows.
 - **Sidebar.** A database appears in the tree with a table icon. It has no `+`, because its children are rows. Rows, and anything below a row, do not appear in the tree.
 - **Open.** A database opens at `/page/<id>` like a page. Below the title it shows the table across the full width of the main area.
-- **Move and delete.** A database is moved and deleted like a page. The confirmation names the number of rows. A page cannot be moved into a database, and a row cannot be moved at all.
+- **Move and delete.** A database is moved and deleted like a page. The confirmation names the number of rows. A page cannot be moved into a database. A row is not moved in the page tree; it can leave its database as an ordinary page (see `SPEC-database-views.md`).
 
 ### Table
 

@@ -347,6 +347,12 @@ export const commands = {
   /** Moves a row after another row of its database, or to the start for `null`. */
   moveRow: (rowId: string, afterRowId: string | null) =>
     invoke<void>('move_row', { rowId, afterRowId }),
+  /**
+   * Makes a row an ordinary page below `pageId`, or at the top level. `lines`
+   * keep its values readable, as a list at the top of the page.
+   */
+  moveRowOut: (rowId: string, pageId: string | null, lines: string[]) =>
+    invoke<Page>('move_row_out', { rowId, pageId, lines }),
   /** `null` empties the cell. */
   setCell: (rowId: string, propertyId: string, value: CellValue) =>
     invoke<void>('set_cell', { rowId, propertyId, value }),

@@ -66,7 +66,43 @@ FullCalendar brings `temporal-polyfill` as a peer dependency. That is a new depe
 ### Drag and drop in the table
 
 - A column is resized by dragging the edge of its header and moved by dragging the header. Both are stored in the view.
-- A row is moved by dragging its handle. That changes the manual order of the database, which all views share. It is switched off while the view has a sort.
+- A row is moved by dragging its handle. That changes the manual order of the database, which all views share. Reordering is switched off while the view has a sort.
+
+### Moving a row out of the database (#131)
+
+Reordering rows inside the table exists (#64). New is that the handle behaves like a block handle and that a row can leave its database.
+
+**Handle**
+
+- Dragging it reorders as before. In a sorted view it still shows and can move a row out; only reordering is off.
+- A click, Enter or Space opens a menu: **Open**, **Move to page** and **Delete**. "Move to page" is the way without a mouse. The arrow keys on the focused handle keep moving the row.
+- Table view only. Cards and calendar entries are not affected.
+
+**Where the row goes**
+
+- The page it sits in: for a database inside a page, the page whose block is shown; for a database on its own page, its parent; for a top-level database, the top level.
+- Dropped between two blocks of the surrounding page, a paragraph with a link to the page is inserted there. "Move to page" inserts it after the database block. On a database's own page no link is inserted.
+- A drop anywhere else does nothing, and the row stays. While dragging, a line shows where the link will go.
+
+**What happens to the row**
+
+It becomes an ordinary page with the same id: title, content, subpages, icon, cover, favourite, versions and `[[` links stay. It appears in the sidebar below its new parent.
+
+| Data of the row                      | What happens                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| Property values                      | Written as a list, `Name: value`, at the top of the page, then removed   |
+| Its own relation cells               | In the same list as the titles of the linked rows; the links are removed |
+| Relation cells that point at the row | The row is removed from them; a confirmation names how many              |
+
+A row without values and without incoming relations moves without a confirmation. There is no undo: the editor's undo removes the inserted link and leaves the page where it is, and moving a page into a database is not part of this.
+
+**Locks.** Refused with `locked` when the row is locked, its database is locked `all`, or the target page's content is locked.
+
+**Command.** `move_row_out(rowId, pageId | null, lines)` changes parent, database, values, edges and content in one transaction and resolves to the page. The list is built from the labels the frontend shows, so dates and options read as in the table. The link paragraph is inserted by the editor afterwards and saved like any edit; if that save fails the page is still in the sidebar.
+
+**Dragging.** The drag stays inside the database view's drag provider; the page is found from the pointer at release, between its top-level blocks. A press on the handle becomes a drag only after the pointer has moved (on touch, after it has rested), so that a click opens the menu. In an embedded database the block reaches into the page's margin, so that the handles are not cut off.
+
+**Tests.** Repository: what stays and what goes, both directions of relations, each lock, rollback. End-to-end: drag a row below the database block, and use the menu; reload; reordering, block drag and sidebar drag still work.
 
 ### Kanban
 

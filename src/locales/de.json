@@ -188,7 +188,12 @@
         "select": "Auswahl",
         "relation": "Relation"
       },
-      "noMatches": "Keine Zeile erfüllt die Filter"
+      "noMatches": "Keine Zeile erfüllt die Filter",
+      "moveOut": "In Seite verschieben",
+      "moveOutTitle": "Zeile aus der Datenbank verschieben?",
+      "moveOutDescription_one": "{{count}} Zeile verweist darauf. Dieser Verweis wird entfernt.",
+      "moveOutDescription_other": "{{count}} Zeilen verweisen darauf. Diese Verweise werden entfernt.",
+      "moveOutFailed": "Die Zeile konnte nicht verschoben werden."
     },
     "views": {
       "icon": "Icon wählen",

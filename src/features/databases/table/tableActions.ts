@@ -12,6 +12,8 @@ export type TableActions = {
   renameRow: (rowId: string, title: string) => void;
   /** Asks first, then deletes the row. */
   deleteRow: (rowId: string) => void;
+  /** Makes the row an ordinary page; unset when there is nowhere it may go. */
+  moveOut?: (rowId: string) => void;
   /** Adds the row to the selection, or takes it out. */
   toggleRow: (rowId: string) => void;
   /** Makes the cell `rows` rows and `columns` columns away the active one. */

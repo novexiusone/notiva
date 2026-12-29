@@ -1274,6 +1274,50 @@ export function installFakeBackend({
         return { id: page.id, title: page.title, position: page.position, cells: {} } satisfies Row;
       }
 
+      case 'move_row_out': {
+        const row = requireRow(args.rowId as string);
+        const pageId = args.pageId as string | null;
+        const lines = args.lines as string[];
+        guardContent(row.id);
+        if (pageId !== null) {
+          for (let id: string | null = pageId; id !== null; id = require(id).parentId) {
+            if (id === row.id) fail('invalid', 'a row cannot be moved into itself');
+          }
+          if (require(pageId).kind === 'database') {
+            fail('invalid', 'a page cannot be moved into a database');
+          }
+          guardContent(pageId);
+        }
+        const moved: Page = {
+          ...row,
+          parentId: pageId,
+          databaseId: null,
+          updatedAt: new Date().toISOString(),
+        };
+        const list: Block[] = lines.map((line) => ({
+          id: crypto.randomUUID(),
+          type: 'bulletListItem',
+          props: {},
+          content: [{ type: 'text', text: line, styles: {} }],
+          children: [],
+        }));
+        saveBlocks({ ...blocks, [row.id]: [...list, ...(blocks[row.id] ?? [])] });
+        // The row's values go, and so do the cells that held it.
+        const cells: typeof databases.cells = {};
+        for (const [rowId, values] of Object.entries(databases.cells)) {
+          if (rowId === row.id) continue;
+          cells[rowId] = Object.fromEntries(
+            Object.entries(values).map(([propertyId, value]) => [
+              propertyId,
+              Array.isArray(value) ? value.filter((id) => id !== row.id) : value,
+            ]),
+          );
+        }
+        saveDatabases({ ...databases, cells });
+        save([...pages.filter((page) => page.id !== row.id), moved]);
+        return moved;
+      }
+
       case 'move_row': {
         const row = requireRow(args.rowId as string);
         guardContent(row.id);
