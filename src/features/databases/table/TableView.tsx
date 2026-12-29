@@ -249,191 +249,198 @@ export function TableView({
   return (
     <TableActionsContext.Provider value={actions}>
       <TableDragProvider onReorder={reorder}>
-        <section
-          aria-label={t('databases.table.rows')}
-          ref={scrollRef}
-          // Inline, so that the test setup can tell the scroll container apart.
-          style={{ overflow: 'auto', maxHeight: TABLE_MAX_HEIGHT }}
-          className="overscroll-x-contain"
-        >
-          <div
-            className="group/table pb-4"
-            // Fills the area; only more columns than fit make it scroll.
-            style={{
-              paddingLeft: TABLE_INSET,
-              paddingRight: TABLE_INSET,
-              minWidth: `calc(${width}px + 2 * ${TABLE_INSET})`,
-            }}
-          >
-            {selection.length > 0 ? (
-              <div
-                role="toolbar"
-                aria-label={t('databases.table.selection')}
-                className="border-border bg-popover mb-1 flex h-8 w-max items-center gap-1 rounded-md border pr-1 pl-2.5 text-sm"
-              >
-                <span className="text-primary tabular-nums">
-                  {t('databases.table.selected', { count: selection.length })}
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t('databases.table.deleteSelected')}
-                  onClick={() => setDeletingChosen(true)}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </div>
-            ) : null}
+        <div className="relative">
+          {/* Floats over the tabs, so that selecting a row moves nothing. */}
+          {selection.length > 0 ? (
             <div
-              role="grid"
-              aria-label={database.page.title || t('pages.untitled')}
-              aria-rowcount={items.length + 1}
-              aria-colcount={columns.length}
-              style={{ minWidth: width }}
+              role="toolbar"
+              aria-label={t('databases.table.selection')}
+              style={{ left: TABLE_INSET }}
+              className="border-border bg-popover absolute bottom-full z-20 mb-1 flex h-8 w-max items-center rounded-md border pr-px pl-2.5 text-sm shadow-md"
             >
-              <div role="rowgroup" className="bg-background sticky top-0 z-10">
-                <div
-                  role="row"
-                  aria-rowindex={1}
-                  style={{ height: HEADER_HEIGHT, minWidth: width }}
-                  className="border-border relative flex border-b"
-                >
+              <span className="text-primary mr-2.5 tabular-nums">
+                {t('databases.table.selected', { count: selection.length })}
+              </span>
+              <span aria-hidden className="bg-border mr-px w-px self-stretch" />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t('databases.table.deleteSelected')}
+                onClick={() => setDeletingChosen(true)}
+              >
+                <Trash2 aria-hidden />
+              </Button>
+            </div>
+          ) : null}
+          <section
+            aria-label={t('databases.table.rows')}
+            ref={scrollRef}
+            // Inline, so that the test setup can tell the scroll container apart.
+            style={{ overflow: 'auto', maxHeight: TABLE_MAX_HEIGHT }}
+            className="overscroll-x-contain"
+          >
+            <div
+              className="group/table pb-4"
+              // Fills the area; only more columns than fit make it scroll.
+              style={{
+                paddingLeft: TABLE_INSET,
+                paddingRight: TABLE_INSET,
+                minWidth: `calc(${width}px + 2 * ${TABLE_INSET})`,
+              }}
+            >
+              <div
+                role="grid"
+                aria-label={database.page.title || t('pages.untitled')}
+                aria-rowcount={items.length + 1}
+                aria-colcount={columns.length}
+                style={{ minWidth: width }}
+              >
+                <div role="rowgroup" className="bg-background sticky top-0 z-10">
                   <div
-                    className={cn(
-                      'absolute right-full flex h-full items-center justify-center opacity-0 group-hover/table:opacity-100 hover:opacity-100 has-[:focus-visible]:opacity-100',
-                      canDragRows ? 'w-14' : 'w-7',
-                      selection.length > 0 && 'opacity-100',
-                    )}
+                    role="row"
+                    aria-rowindex={1}
+                    style={{ height: HEADER_HEIGHT, minWidth: width }}
+                    className="border-border relative flex border-b"
                   >
-                    <Checkbox
-                      checked={allChosen ? true : selection.length > 0 ? 'indeterminate' : false}
-                      disabled={selectableRowIds.length === 0}
-                      aria-label={t('databases.table.selectAll')}
-                      onCheckedChange={() =>
-                        setChosen(allChosen ? noRowsKept : new Set(selectableRowIds))
-                      }
-                    />
+                    <div
+                      className={cn(
+                        'absolute right-full flex h-full items-center justify-center opacity-0 group-hover/table:opacity-100 hover:opacity-100 has-[:focus-visible]:opacity-100',
+                        canDragRows ? 'w-14' : 'w-7',
+                        selection.length > 0 && 'opacity-100',
+                      )}
+                    >
+                      {/* As wide as a row's drag handle, so that the boxes line up. */}
+                      {canDragRows ? <span aria-hidden className="w-6" /> : null}
+                      <Checkbox
+                        checked={allChosen ? true : selection.length > 0 ? 'indeterminate' : false}
+                        disabled={selectableRowIds.length === 0}
+                        aria-label={t('databases.table.selectAll')}
+                        onCheckedChange={() =>
+                          setChosen(allChosen ? noRowsKept : new Set(selectableRowIds))
+                        }
+                      />
+                    </div>
+                    {columns.map((column, columnIndex) =>
+                      column.property ? (
+                        <PropertyHeaderCell
+                          key={column.id}
+                          property={column.property}
+                          definition={column.definition}
+                          columnIndex={columnIndex}
+                          width={columnWidth(column)}
+                          sortIndex={columnIndex - 1}
+                          sortingDisabled={!canConfigureColumns}
+                          readOnly={readOnly}
+                          onKeyboardMove={(by) =>
+                            reorder({
+                              kind: 'column',
+                              from: columnIndex - 1,
+                              to: columnIndex - 1 + by,
+                            })
+                          }
+                          onWidthChange={
+                            canConfigureColumns
+                              ? (width, done) => widthChange(column.id, width, done)
+                              : undefined
+                          }
+                        />
+                      ) : (
+                        <TitleHeaderCell
+                          key={column.id}
+                          width={columnWidth(column)}
+                          onWidthChange={
+                            canConfigureColumns
+                              ? (width, done) => widthChange(column.id, width, done)
+                              : undefined
+                          }
+                        />
+                      ),
+                    )}
+                    <div
+                      role="columnheader"
+                      aria-label={t('databases.table.addProperty')}
+                      style={{ width: ADD_COLUMN_WIDTH }}
+                      className="h-full shrink-0"
+                    >
+                      <AddPropertyMenu databaseId={databaseId} readOnly={readOnly} />
+                    </div>
                   </div>
-                  {columns.map((column, columnIndex) =>
-                    column.property ? (
-                      <PropertyHeaderCell
-                        key={column.id}
-                        property={column.property}
-                        definition={column.definition}
-                        columnIndex={columnIndex}
-                        width={columnWidth(column)}
-                        sortIndex={columnIndex - 1}
-                        sortingDisabled={!canConfigureColumns}
+                </div>
+                <div
+                  role="rowgroup"
+                  className="relative"
+                  style={{ height: virtualizer.getTotalSize() }}
+                >
+                  {virtualizer.getVirtualItems().map((virtual) => {
+                    const item = items[virtual.index]!;
+                    return item.kind === 'group' ? (
+                      <GroupRow
+                        key={virtual.key}
+                        id={item.id}
+                        value={item.value}
+                        property={item.property}
+                        count={item.count}
+                        expanded={item.expanded}
+                        rowIndex={virtual.index}
+                        columnCount={columns.length}
+                        top={virtual.start - HEADER_HEIGHT}
+                        width={width}
+                        onToggle={toggleGroup}
+                      />
+                    ) : (
+                      <TableRow
+                        key={virtual.key}
+                        row={item.row}
+                        columns={columns}
+                        rowIndex={virtual.index}
+                        first={virtual.index === firstRowIndex}
+                        top={virtual.start - HEADER_HEIGHT}
+                        width={width}
+                        selected={chosen.has(item.row.id)}
+                        selecting={selection.length > 0}
+                        sortIndex={visibleRowIndices.get(item.id) ?? 0}
+                        group={visibleRowGroups.get(item.id) ?? 'rows'}
+                        canDrag={canDragRows && unlockedRowIds.has(item.id)}
+                        lock={rowLocks.get(item.row.id) ?? 'none'}
                         readOnly={readOnly}
                         onKeyboardMove={(by) =>
                           reorder({
-                            kind: 'column',
-                            from: columnIndex - 1,
-                            to: columnIndex - 1 + by,
+                            kind: 'row',
+                            from: visibleRowIndices.get(item.id) ?? 0,
+                            to: (visibleRowIndices.get(item.id) ?? 0) + by,
                           })
                         }
-                        onWidthChange={
-                          canConfigureColumns
-                            ? (width, done) => widthChange(column.id, width, done)
-                            : undefined
-                        }
                       />
-                    ) : (
-                      <TitleHeaderCell
-                        key={column.id}
-                        width={columnWidth(column)}
-                        onWidthChange={
-                          canConfigureColumns
-                            ? (width, done) => widthChange(column.id, width, done)
-                            : undefined
-                        }
-                      />
-                    ),
-                  )}
-                  <div
-                    role="columnheader"
-                    aria-label={t('databases.table.addProperty')}
-                    style={{ width: ADD_COLUMN_WIDTH }}
-                    className="h-full shrink-0"
-                  >
-                    <AddPropertyMenu databaseId={databaseId} readOnly={readOnly} />
-                  </div>
+                    );
+                  })}
                 </div>
               </div>
-              <div
-                role="rowgroup"
-                className="relative"
-                style={{ height: virtualizer.getTotalSize() }}
+              {items.length === 0 ? (
+                <p className="sr-only">
+                  {rows.length === 0 ? t('databases.table.noRows') : t('databases.table.noMatches')}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                disabled={readOnly}
+                onClick={addRow}
+                style={{ minWidth: width }}
+                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/60 flex h-8 w-full items-center gap-2 px-2 text-sm outline-none focus-visible:ring-2"
               >
-                {virtualizer.getVirtualItems().map((virtual) => {
-                  const item = items[virtual.index]!;
-                  return item.kind === 'group' ? (
-                    <GroupRow
-                      key={virtual.key}
-                      id={item.id}
-                      value={item.value}
-                      property={item.property}
-                      count={item.count}
-                      expanded={item.expanded}
-                      rowIndex={virtual.index}
-                      columnCount={columns.length}
-                      top={virtual.start - HEADER_HEIGHT}
-                      width={width}
-                      onToggle={toggleGroup}
-                    />
-                  ) : (
-                    <TableRow
-                      key={virtual.key}
-                      row={item.row}
-                      columns={columns}
-                      rowIndex={virtual.index}
-                      first={virtual.index === firstRowIndex}
-                      top={virtual.start - HEADER_HEIGHT}
-                      width={width}
-                      selected={chosen.has(item.row.id)}
-                      selecting={selection.length > 0}
-                      sortIndex={visibleRowIndices.get(item.id) ?? 0}
-                      group={visibleRowGroups.get(item.id) ?? 'rows'}
-                      canDrag={canDragRows && unlockedRowIds.has(item.id)}
-                      lock={rowLocks.get(item.row.id) ?? 'none'}
-                      readOnly={readOnly}
-                      onKeyboardMove={(by) =>
-                        reorder({
-                          kind: 'row',
-                          from: visibleRowIndices.get(item.id) ?? 0,
-                          to: (visibleRowIndices.get(item.id) ?? 0) + by,
-                        })
-                      }
-                    />
-                  );
-                })}
-              </div>
+                <Plus size={16} aria-hidden />
+                {t('databases.table.newRow')}
+              </button>
+              {rows.length > 0 ? (
+                <p className="text-muted-foreground px-2 pt-2 text-xs tabular-nums">
+                  {rowsShown === rows.length
+                    ? t('databases.rowCount', { count: rows.length })
+                    : t('databases.table.rowsShown', { shown: rowsShown, total: rows.length })}
+                </p>
+              ) : null}
             </div>
-            {items.length === 0 ? (
-              <p className="sr-only">
-                {rows.length === 0 ? t('databases.table.noRows') : t('databases.table.noMatches')}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={addRow}
-              style={{ minWidth: width }}
-              className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/60 flex h-8 w-full items-center gap-2 px-2 text-sm outline-none focus-visible:ring-2"
-            >
-              <Plus size={16} aria-hidden />
-              {t('databases.table.newRow')}
-            </button>
-            {rows.length > 0 ? (
-              <p className="text-muted-foreground px-2 pt-2 text-xs tabular-nums">
-                {rowsShown === rows.length
-                  ? t('databases.rowCount', { count: rows.length })
-                  : t('databases.table.rowsShown', { shown: rowsShown, total: rows.length })}
-              </p>
-            ) : null}
-          </div>
-        </section>
+          </section>
+        </div>
       </TableDragProvider>
       <ConfirmDialog
         open={deletingChosen}
