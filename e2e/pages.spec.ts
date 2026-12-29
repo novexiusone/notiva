@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dragRow } from './support/drag';
 
 const rows = (page: Page) => page.getByRole('treeitem');
 const row = (page: Page, title: string) => rows(page).filter({ hasText: title });
@@ -36,11 +37,11 @@ test('pages can be reordered and nested by dragging', async ({ page }) => {
   await expect(rows(page)).toHaveText(['Alpha', 'Beta', 'Gamma']);
 
   // Dropping on the top edge of a row places the page before it.
-  await row(page, 'Gamma').dragTo(row(page, 'Alpha'), { targetPosition: { x: 60, y: 2 } });
+  await dragRow(page, row(page, 'Gamma'), row(page, 'Alpha'), { x: 60, y: 2 });
   await expect(rows(page)).toHaveText(['Gamma', 'Alpha', 'Beta']);
 
   // Dropping on the middle of a row makes the page a subpage.
-  await row(page, 'Beta').dragTo(row(page, 'Alpha'), { targetPosition: { x: 60, y: 14 } });
+  await dragRow(page, row(page, 'Beta'), row(page, 'Alpha'), { x: 60, y: 14 });
   await expect(row(page, 'Alpha').getByRole('button', { name: /Expand|Collapse/ })).toBeVisible();
   if (await row(page, 'Beta').isHidden()) {
     await row(page, 'Alpha').getByRole('button', { name: 'Expand' }).click();

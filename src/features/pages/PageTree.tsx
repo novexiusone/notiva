@@ -168,9 +168,6 @@ export function PageTree() {
           <PageRowActionsContext.Provider value={actions}>
             <Tree<PageNode>
               ref={tree}
-              // Without a root the drag-and-drop backend listens on the whole window and
-              // cancels every drag it does not know, including block drags in the editor.
-              dndRootElement={container}
               data={nodes}
               width="100%"
               // Until the container has been measured there is room for a few rows.
