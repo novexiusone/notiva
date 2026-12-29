@@ -116,10 +116,12 @@ export function TabBar() {
                 drag.current = { id: page.id, x: event.clientX, moved: false };
                 event.currentTarget.setPointerCapture?.(event.pointerId);
               }}
+              // Only the release of a press that started here shows the page: not the
+              // middle button, and not a release after a neighbour has closed.
               onPointerUp={() => {
-                const moved = drag.current?.moved;
+                const press = drag.current;
                 drag.current = null;
-                if (!moved) void show(page.id);
+                if (press && press.id === page.id && !press.moved) void show(page.id);
               }}
               // The keyboard's click has no pointer before it.
               onClick={(event) => event.detail === 0 && void show(page.id)}
