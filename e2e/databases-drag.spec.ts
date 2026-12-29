@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { dragByHandle } from './blockDrag';
-import { dragBefore, dragToPoint } from './support/drag';
+import { dragBefore, dragToPoint, dragRow } from './support/drag';
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Tasks' });
 const headers = (page: Page) => grid(page).getByRole('columnheader');
@@ -266,9 +266,12 @@ test('sidebar page dragging still works while a database is open', async ({ page
   const treeItems = page.getByRole('treeitem');
   await expect(treeItems).toHaveText(['Alpha', 'Tasks', 'Beta']);
 
-  await treeItems
-    .filter({ hasText: 'Beta' })
-    .dragTo(treeItems.filter({ hasText: 'Alpha' }), { targetPosition: { x: 60, y: 2 } });
+  await dragRow(
+    page,
+    treeItems.filter({ hasText: 'Beta' }),
+    treeItems.filter({ hasText: 'Alpha' }),
+    { x: 60, y: 2 },
+  );
 
   await expect(treeItems).toHaveText(['Beta', 'Alpha', 'Tasks']);
   await expect(grid(page)).toBeVisible();
