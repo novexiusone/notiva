@@ -174,11 +174,15 @@ function Backups() {
   const backups = useBackups();
   const [chosen, setChosen] = useState<BackupInfo | null>(null);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-  const size = new Intl.NumberFormat(i18n.language, {
-    style: 'unit',
-    unit: 'megabyte',
-    maximumFractionDigits: 1,
-  });
+  /** In kilobytes below a megabyte, so a small backup does not read as empty. */
+  const size = (bytes: number) => {
+    const small = bytes < 1_000_000;
+    return new Intl.NumberFormat(i18n.language, {
+      style: 'unit',
+      unit: small ? 'kilobyte' : 'megabyte',
+      maximumFractionDigits: small ? 0 : 1,
+    }).format(bytes / (small ? 1_000 : 1_000_000));
+  };
   const when = (backup: BackupInfo) => date.format(new Date(backup.createdAt));
 
   return (
@@ -192,8 +196,7 @@ function Backups() {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm">{when(backup)}</span>
                 <span className="text-muted-foreground flex items-center gap-1 text-xs">
-                  {t(`settings.backups.kinds.${backup.kind}`)} ·{' '}
-                  {size.format(backup.sizeBytes / 1_000_000)}
+                  {t(`settings.backups.kinds.${backup.kind}`)} · {size(backup.sizeBytes)}
                   {backup.encrypted ? (
                     <>
                       {' · '}
