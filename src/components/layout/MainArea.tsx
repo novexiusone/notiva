@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { SidebarToggle } from '@/components/layout/SidebarToggle';
 import { TopBarSlot } from '@/components/layout/topBarSlot';
+import { TabBar } from '@/features/tabs/TabBar';
+import { useFadeOnPageChange } from '@/features/tabs/useFadeOnPageChange';
 import { isMacOS } from '@/lib/platform';
 import { cn } from '@/lib/utils';
 
@@ -14,6 +16,7 @@ export function MainArea({
   onToggleSidebar: () => void;
 }) {
   const [topBar, setTopBar] = useState<HTMLElement | null>(null);
+  const content = useFadeOnPageChange();
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
@@ -33,8 +36,11 @@ export function MainArea({
           className="pointer-events-none flex h-full min-w-0 flex-1 items-center"
         />
       </div>
+      <TabBar />
       <TopBarSlot.Provider value={topBar}>
-        <div className="flex-1 overflow-y-auto">{children}</div>
+        <div ref={content} className="flex-1 overflow-y-auto">
+          {children}
+        </div>
       </TopBarSlot.Provider>
     </main>
   );

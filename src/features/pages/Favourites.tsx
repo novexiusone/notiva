@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SidebarItem } from '@/components/layout/SidebarItem';
 import { PageIcon } from '@/features/pages/PageIcon';
 import { usePages } from '@/features/pages/api';
+import { useOpenInNewTab, wantsNewTab } from '@/features/tabs/useOpenInNewTab';
 import { cn } from '@/lib/utils';
 
 /** The favourite pages; `fill` gives them the whole height, as the bookmarks view. */
@@ -11,6 +12,7 @@ export function Favourites({ fill = false }: { fill?: boolean }) {
   const navigate = useNavigate();
   const { pageId: openPageId } = useParams({ strict: false });
   const pages = usePages();
+  const openInNewTab = useOpenInNewTab();
   const favourites = (pages.data ?? []).filter((page) => page.isFavorite);
 
   return (
@@ -34,7 +36,12 @@ export function Favourites({ fill = false }: { fill?: boolean }) {
               label={page.title || t('pages.untitled')}
               aria-current={openPageId === page.id ? 'page' : undefined}
               className={openPageId === page.id ? 'bg-accent text-foreground' : undefined}
-              onClick={() => navigate({ to: '/page/$pageId', params: { pageId: page.id } })}
+              onClick={(event) =>
+                wantsNewTab(event)
+                  ? openInNewTab(page.id)
+                  : void navigate({ to: '/page/$pageId', params: { pageId: page.id } })
+              }
+              onAuxClick={(event) => event.button === 1 && openInNewTab(page.id)}
             />
           ))}
         </div>
