@@ -394,3 +394,22 @@ test('pages open in tabs that survive a reload', async ({ page }) => {
   await expect(bar).toBeHidden();
   await expect(main.getByRole('textbox', { name: 'Page title' })).toHaveValue('One');
 });
+
+test('the Notes button opens the Notes database and dates a new note', async ({ page }) => {
+  await page.goto('/');
+  const notes = page.getByRole('button', { name: 'Notes', exact: true });
+  await notes.click();
+
+  const grid = page.getByRole('grid');
+  await expect(grid.getByRole('columnheader', { name: /Type/ })).toBeVisible();
+  await page.getByRole('button', { name: 'New row' }).first().click();
+  const today = await page.evaluate(() =>
+    new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date()),
+  );
+  await expect(grid).toContainText(today);
+
+  // Opening it again after a reload creates no second database.
+  await page.reload();
+  await notes.click();
+  await expect(page.getByRole('treeitem').filter({ hasText: 'Notes' })).toHaveCount(1);
+});

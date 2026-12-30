@@ -217,7 +217,7 @@ describe('a database page', () => {
     expect(screen.getByRole('button', { name: 'Add a property' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Add a view' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'New row' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /^Notes$/ })).toBeEnabled();
+    expect(within(screen.getByRole('grid')).getByRole('button', { name: /^Notes$/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /^Filter/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /^View settings/ })).toBeEnabled();
   });
@@ -244,7 +244,9 @@ describe('a database page', () => {
     expect(screen.getByRole('button', { name: 'Add a view' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'New row' })).toBeDisabled();
     expect(screen.getByRole('button', { name: /^New$/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /^Notes$/ })).toBeDisabled();
+    expect(
+      within(screen.getByRole('grid')).getByRole('button', { name: /^Notes$/ }),
+    ).toBeDisabled();
     expect(screen.getByRole('button', { name: /^Filter/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /^Sort/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /^View settings/ })).toBeDisabled();

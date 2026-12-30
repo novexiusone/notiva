@@ -10,6 +10,7 @@ mod databases;
 mod error;
 mod links;
 mod migrations;
+mod notes_database;
 pub(crate) mod pages;
 mod properties;
 mod relations;
@@ -46,6 +47,9 @@ pub struct Storage {
     /// page to or from the trash and purging hold it exclusively. A write can
     /// therefore not slip in between copying a page and deleting it.
     write_gate: tokio::sync::RwLock<()>,
+    /// Held while the Notes database is looked up or created, so that there
+    /// is never more than one.
+    notes_gate: tokio::sync::Mutex<()>,
 }
 
 impl Storage {
@@ -69,6 +73,7 @@ impl Storage {
         let storage = Self {
             db,
             write_gate: tokio::sync::RwLock::new(()),
+            notes_gate: tokio::sync::Mutex::new(()),
         };
         // Housekeeping must never keep the app from starting: both only tidy
         // the trash and are tried again at the next start.

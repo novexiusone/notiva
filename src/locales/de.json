@@ -1,6 +1,8 @@
 {
   "sidebar": {
     "search": "Suche",
+    "notes": "Notizen",
+    "notesFailed": "Die Notizen-Datenbank konnte nicht geöffnet werden.",
     "home": "Start",
     "pages": "Seiten",
     "private": "Privat",

@@ -13,6 +13,12 @@ pub async fn create_database(
     Ok(storage.create_database(parent_id.as_deref()).await?)
 }
 
+/// The built-in Notes database, created at the first use.
+#[tauri::command]
+pub async fn open_notes_database(storage: State<'_, Storage>) -> Result<Page, CommandError> {
+    Ok(storage.open_notes_database().await?)
+}
+
 #[tauri::command]
 pub async fn load_database(
     storage: State<'_, Storage>,

@@ -6,7 +6,7 @@ use super::migrations::{self, MIGRATIONS, Migration};
 use super::{DATABASE, NAMESPACE, Storage, StorageError};
 use crate::domain::PageKind;
 
-const LATEST: u32 = 12;
+const LATEST: u32 = 13;
 
 async fn storage() -> Storage {
     Storage::open_in_memory()
@@ -679,6 +679,7 @@ async fn a_database_at_version_5_migrates_and_its_rows_are_found_by_their_proper
     let storage = Storage {
         db,
         write_gate: tokio::sync::RwLock::new(()),
+        notes_gate: Default::default(),
     };
 
     assert_eq!(
