@@ -16,12 +16,14 @@ Notes are quick, typed notes (a reference, a log entry, an idea) that link to ea
 
 ## Behaviour
 
-- **The Notes database.** The first time the user opens Notes from the top bar (#133), Notiva creates the database "Notes" and remembers its id. It is an ordinary database. It starts with two properties: `Type`, a select with the options Reference, Log and Idea, and `Created`, a date set to today when a note is created. Opening Notes again opens that database; if the user deleted it, a new one is created (#245).
+- **The Notes database.** The first time the user opens Notes from the top bar (#133), Notiva creates the database "Notes" and remembers its id. It is an ordinary database. It starts with two properties: `Type`, a select with the options Reference, Log and Idea, and `Created`, a date set to today (the computer's local date) when a note is created. Both are ordinary properties: after `Created` was deleted or changed to another type, new notes are not dated. Opening Notes again opens that database; if the user deleted it, a new one is created, also when the old one still lies in the trash (#245). The names are English in every language; the user can rename them.
 - **Titles.** A note's title is only its name. Two notes may have the same title; links point at ids, and the picker shows the type and date next to equal titles.
 - **Linking.** `[[` and `@` open the same picker and insert the same link (#246). The link stores the note's id and shows its current title.
 - **Tags.** Free tags come with a multi-select property (#248); `Type` answers what kind of note it is, tags what it is about.
 - **Index.** Notes are found by full-text search like every row. A semantic index for AI and MCP is #249.
 - **Export.** Notes are exported like the rows of any database (`SPEC-export.md`).
+
+The command `open_notes_database` (no arguments) returns the page of the Notes database and creates it when there is none. Its id and the id of `Created` are remembered in the database (`notes_config`), so a backup carries them.
 
 ## The folder reader
 

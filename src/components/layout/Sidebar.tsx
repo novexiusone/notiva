@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Bookmark, Home, Search, Settings, Trash2 } from 'lucide-react';
+import { Bookmark, Folder, Home, Search, Settings, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SidebarItem } from '@/components/layout/SidebarItem';
 import { SidebarToggle } from '@/components/layout/SidebarToggle';
@@ -9,6 +9,7 @@ import { TopButton } from '@/components/layout/TopButton';
 import { Favourites } from '@/features/pages/Favourites';
 import { PageTree } from '@/features/pages/PageTree';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
+import { pagesKey } from '@/features/pages/queryKeys';
 import { TrashDialog } from '@/features/trash/TrashDialog';
 import { UpdateNotice } from '@/features/updates/UpdateNotice';
 import { commands } from '@/lib/commands';
@@ -22,6 +23,16 @@ export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle
   const [trashOpen, setTrashOpen] = useState(false);
   const [view, setView] = useState<'home' | 'bookmarks'>('home');
   const appInfo = useQuery({ queryKey: ['app-info'], queryFn: commands.appInfo, retry: false });
+
+  const queryClient = useQueryClient();
+  const notes = useMutation({
+    mutationFn: commands.openNotesDatabase,
+    onSuccess: async (database) => {
+      // The first use creates it, so the tree has to hear about it.
+      await queryClient.invalidateQueries({ queryKey: pagesKey });
+      await navigate({ to: '/page/$pageId', params: { pageId: database.id } });
+    },
+  });
 
   return (
     <aside className="bg-sidebar flex w-60 shrink-0 flex-col border-r select-none">
@@ -42,6 +53,9 @@ export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle
         >
           <Home size={16} aria-hidden />
         </TopButton>
+        <TopButton label={t('sidebar.notes')} onClick={() => notes.mutate()}>
+          <Folder size={16} aria-hidden />
+        </TopButton>
         <TopButton
           label={t('sidebar.bookmarks')}
           aria-pressed={view === 'bookmarks'}
@@ -54,6 +68,12 @@ export function Sidebar({ onSearch, onToggle }: { onSearch: () => void; onToggle
         </TopButton>
         <SidebarToggle collapsed={false} onToggle={onToggle} className="ml-auto" />
       </div>
+
+      {notes.isError ? (
+        <p role="alert" className="text-destructive px-3 pb-2 text-xs">
+          {t('sidebar.notesFailed')}
+        </p>
+      ) : null}
 
       {view === 'home' ? (
         <>

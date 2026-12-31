@@ -47,6 +47,8 @@ type DatabaseState = {
   views: View[];
   /** Cell values by row id, then by property id. Empty cells are left out. */
   cells: Record<string, Cells>;
+  /** The built-in Notes database, once it has been opened. */
+  notes?: { databaseId: string; createdId: string };
 };
 
 /** What moving a page to the trash took out of the live data. */
@@ -311,6 +313,7 @@ function dropProperties(state: DatabaseState, gone: ReadonlySet<string>): Databa
   if (gone.size === 0) return state;
 
   return {
+    ...state,
     properties: state.properties.filter((property) => !gone.has(property.id)),
     views: state.views.map((view) => ({
       ...view,
@@ -1072,6 +1075,72 @@ export function installFakeBackend({
         return { page, properties: [], views: [view] } satisfies Database;
       }
 
+      case 'open_notes_database': {
+        const known = pages.find(
+          (page) => page.id === databases.notes?.databaseId && page.kind === 'database',
+        );
+        if (known) return known;
+
+        const page: Page = {
+          id: crypto.randomUUID(),
+          title: 'Notes',
+          parentId: null,
+          position: childIds(pages, null).length,
+          kind: 'database',
+          databaseId: null,
+          isFavorite: false,
+          icon: null,
+          banner: null,
+          bannerPosition: 50,
+          lock: 'none',
+          updatedAt: new Date().toISOString(),
+        };
+        const view: View = {
+          id: crypto.randomUUID(),
+          databaseId: page.id,
+          name: 'Table',
+          position: 0,
+          config: {
+            version: 1,
+            type: 'table',
+            filters: [],
+            sorts: [],
+            properties: [],
+            groupBy: null,
+          },
+        };
+        const type: Property = {
+          id: crypto.randomUUID(),
+          databaseId: page.id,
+          name: 'Type',
+          type: 'select',
+          position: 0,
+          options: [
+            { id: crypto.randomUUID(), name: 'Reference', color: 'blue' },
+            { id: crypto.randomUUID(), name: 'Log', color: 'gray' },
+            { id: crypto.randomUUID(), name: 'Idea', color: 'yellow' },
+          ],
+          targetId: null,
+        };
+        const created: Property = {
+          id: crypto.randomUUID(),
+          databaseId: page.id,
+          name: 'Created',
+          type: 'date',
+          position: 1,
+          options: [],
+          targetId: null,
+        };
+        save([...pages, page]);
+        saveDatabases({
+          ...databases,
+          views: [...databases.views, view],
+          properties: [...databases.properties, type, created],
+          notes: { databaseId: page.id, createdId: created.id },
+        });
+        return page;
+      }
+
       case 'load_database': {
         const page = requireDatabase(args.id as string);
         return {
@@ -1271,7 +1340,21 @@ export function installFakeBackend({
           updatedAt: new Date().toISOString(),
         };
         save([...pages, page]);
-        return { id: page.id, title: page.title, position: page.position, cells: {} } satisfies Row;
+        // A new note carries the date it was made on.
+        const cells: Cells = {};
+        const dated = propertiesOf(database.id).find(
+          (property) =>
+            databases.notes?.databaseId === database.id &&
+            property.id === databases.notes.createdId &&
+            property.type === 'date',
+        );
+        if (dated) {
+          const now = new Date();
+          const two = (value: number) => String(value).padStart(2, '0');
+          cells[dated.id] = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+          saveDatabases({ ...databases, cells: { ...databases.cells, [page.id]: cells } });
+        }
+        return { id: page.id, title: page.title, position: page.position, cells } satisfies Row;
       }
 
       case 'move_row_out': {

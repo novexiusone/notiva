@@ -76,6 +76,11 @@ pub(super) const MIGRATIONS: &[Migration] = &[
         name: "page_lock",
         sql: include_str!("migrations/0012_page_lock.surql"),
     },
+    Migration {
+        version: 13,
+        name: "notes_database",
+        sql: include_str!("migrations/0013_notes_database.surql"),
+    },
 ];
 
 const BOOTSTRAP: &str = "

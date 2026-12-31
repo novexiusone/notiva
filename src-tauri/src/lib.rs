@@ -76,6 +76,7 @@ pub fn run() {
             commands::pages::delete_page,
             commands::databases::create_database,
             commands::databases::load_database,
+            commands::databases::open_notes_database,
             commands::databases::create_property,
             commands::databases::update_property,
             commands::databases::list_rows,

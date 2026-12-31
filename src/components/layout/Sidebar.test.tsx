@@ -19,4 +19,17 @@ describe('the top row of the sidebar', () => {
     await user.click(home);
     expect(screen.getByRole('tree')).toBeInTheDocument();
   });
+
+  it('opens the Notes database, creating it only once', async () => {
+    const { user } = renderApp({ pages: [page('a', 'Alpha')] });
+    const notes = await screen.findByRole('button', { name: 'Notes' });
+
+    await user.click(notes);
+    expect(await screen.findByRole('treeitem', { name: /Notes/ })).toBeInTheDocument();
+    expect(await screen.findByRole('columnheader', { name: /Type/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Created/ })).toBeInTheDocument();
+
+    await user.click(notes);
+    expect(screen.getAllByRole('treeitem', { name: /Notes/ })).toHaveLength(1);
+  });
 });

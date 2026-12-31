@@ -1,6 +1,8 @@
 {
   "sidebar": {
     "search": "Search",
+    "notes": "Notes",
+    "notesFailed": "The Notes database could not be opened.",
     "home": "Home",
     "pages": "Pages",
     "private": "Private",

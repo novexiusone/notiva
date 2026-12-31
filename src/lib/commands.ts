@@ -316,6 +316,8 @@ export const commands = {
   saveBlocks: (pageId: string, blocks: Block[]) => invoke<void>('save_blocks', { pageId, blocks }),
 
   createDatabase: (parentId: string | null) => invoke<Database>('create_database', { parentId }),
+  /** The built-in Notes database, created at the first use. */
+  openNotesDatabase: () => invoke<Page>('open_notes_database'),
   loadDatabase: (id: string) => invoke<Database>('load_database', { id }),
 
   createProperty: (databaseId: string, name: string, type: PropertyType, targetId: string | null) =>

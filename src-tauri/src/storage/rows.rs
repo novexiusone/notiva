@@ -280,17 +280,34 @@ impl Storage {
         self.require_database(database_id).await?;
         self.guard_database(database_id).await?;
 
+        // A new note carries the date it was made on.
+        let mut props = Props::new();
+        if let Some(property) = self.date_set_on_new_row(database_id).await? {
+            let today = chrono::Local::now().date_naive().to_string();
+            props.insert(property, Value::String(today));
+        }
+        let cells: BTreeMap<String, CellValue> = props
+            .iter()
+            .filter_map(|(key, value)| Some((key.clone(), CellValue::Date(value.as_str()?.into()))))
+            .collect();
+        let set_props = if props.is_empty() {
+            ""
+        } else {
+            ", props = $props"
+        };
+
         let record: Option<RowRecord> = self
             .db
-            .query(
+            .query(format!(
                 "LET $database = type::record('page', $id);
                  LET $last = (SELECT VALUE position FROM page WHERE database = $database
                      ORDER BY position DESC LIMIT 1)[0];
                  CREATE page SET title = '', parent = $database, database = $database,
-                     position = ($last ?? -1.0) + 1.0
-                     RETURN record::id(id) AS id, title, position, props;",
-            )
+                     position = ($last ?? -1.0) + 1.0{set_props}
+                     RETURN record::id(id) AS id, title, position, props;"
+            ))
             .bind(("id", database_id.to_owned()))
+            .bind(("props", Value::Object(props)))
             .await?
             .check()?
             .take(2)?;
@@ -301,7 +318,7 @@ impl Storage {
             id: record.id,
             title: record.title,
             position: record.position,
-            cells: BTreeMap::new(),
+            cells,
         })
     }
 
