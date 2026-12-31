@@ -60,11 +60,23 @@ fn is_list_item(kind: &str) -> bool {
     )
 }
 
+/// Markdown has no columns: the blocks of a column layout take its place,
+/// column by column from left to right.
+fn without_columns(blocks: &[Block]) -> Vec<&Block> {
+    blocks
+        .iter()
+        .flat_map(|block| match block.kind.as_str() {
+            "columnList" | "column" => without_columns(&block.children),
+            _ => vec![block],
+        })
+        .collect()
+}
+
 fn render(blocks: &[Block], indent: &str, context: &Context, out: &mut String) {
     let mut number = 0;
     let mut previous: Option<&str> = None;
 
-    for block in blocks {
+    for block in without_columns(blocks) {
         let kind = block.kind.as_str();
         number = if kind == "numberedListItem" {
             number + 1
@@ -622,6 +634,34 @@ mod tests {
         )];
 
         assert_eq!(markdown(&blocks), "# Title\n\nParent\n\nChild\n");
+    }
+
+    #[test]
+    fn columns_follow_each_other_from_left_to_right() {
+        let column =
+            |children: Vec<Block>| block("column", Value::Null, json!({ "width": 1 }), children);
+        let layout = block(
+            "columnList",
+            Value::Null,
+            json!({}),
+            vec![
+                column(vec![simple("paragraph", "A1"), simple("heading", "A2")]),
+                column(vec![simple("bulletListItem", "B1")]),
+                column(vec![
+                    simple("bulletListItem", "C1"),
+                    simple("paragraph", "C2"),
+                ]),
+            ],
+        );
+
+        assert_eq!(
+            markdown(&[
+                simple("paragraph", "Before"),
+                layout,
+                simple("paragraph", "After")
+            ]),
+            "# Title\n\nBefore\n\nA1\n\n## A2\n\n- B1\n- C1\n\nC2\n\nAfter\n"
+        );
     }
 
     #[test]

@@ -418,6 +418,45 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_column_layout_loads_back_identically() {
+        let (storage, page) = storage_with_page().await;
+        let layout_block = |id: &str, kind: &str, props: Value, children: Vec<Block>| Block {
+            id: id.into(),
+            kind: kind.into(),
+            props: props.as_object().unwrap().clone(),
+            content: None,
+            children,
+        };
+        let database = layout_block("db", "database", json!({ "databaseId": "d1" }), vec![]);
+        let document = vec![
+            paragraph("above", "Above"),
+            layout_block(
+                "list",
+                "columnList",
+                json!({}),
+                vec![
+                    layout_block(
+                        "left",
+                        "column",
+                        json!({ "width": 1 }),
+                        vec![
+                            with_children(paragraph("l1", "First"), vec![paragraph("l1a", "Sub")]),
+                            paragraph("l2", "Second"),
+                        ],
+                    ),
+                    layout_block("right", "column", json!({ "width": 0.75 }), vec![database]),
+                ],
+            ),
+        ];
+
+        storage.save_blocks(&page, &document).await.unwrap();
+
+        assert_eq!(storage.load_blocks(&page).await.unwrap(), document);
+        // The blocks inside are found by search like any other.
+        assert_eq!(stored_text(&storage, "l2").await.as_deref(), Some("Second"));
+    }
+
+    #[tokio::test]
     async fn saving_an_unchanged_document_writes_nothing() {
         let (storage, page) = storage_with_page().await;
         let document = vec![
