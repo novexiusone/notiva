@@ -18,7 +18,7 @@ Columns (#162) follow after the MVP, in two pull requests: the blocks with creat
 
 | Area          | Choice                                                                                                                                                                 |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Editor        | `@blocknote/core`, `@blocknote/react`                                                                                                                                  |
+| Editor        | `@blocknote/core`, `@blocknote/react`; `@tiptap/pm` (MIT) for the editor plugins of our own, in the version core uses                                                  |
 | Editor UI     | `@blocknote/shadcn`, so menus and toolbars use the app's theme variables                                                                                               |
 | Localisation  | BlockNote's own dictionaries for `en` and `de`                                                                                                                         |
 | Image display | The app's own `notiva-image` URL scheme, which serves the image directory only (WebView2 on Windows loads it as `http://notiva-image.localhost/<name>`, see app-shell) |
@@ -62,14 +62,14 @@ Columns (#162) follow after the MVP, in two pull requests: the blocks with creat
 
 Blocks can be placed next to each other.
 
-- **Create.** Dragging a block to the left or right edge of another block puts the two side by side. A vertical line shows where the block will land. Dragging to the edge of a column adds a column there.
-- **Count.** Two to five columns. With five, no line is shown at the edges.
-- **Content.** A column holds any blocks, several of them below each other, including images and an embedded database. It cannot hold further columns.
+- **Create.** Dragging a block to the left or right edge of another block puts the two side by side. A vertical line shows where the block will land. Dragging to the edge of a column, or into the gap between two, adds a column there, as wide as the others are on average. The edge is the outer 32 px of a block, or 15 % of its width if that is less. Beside the text, where the block handles are, dragging sorts blocks and makes no columns. The edges of a nested block are those of the top-level block or column it is in.
+- **Count.** Two to five columns. With five, no line is shown at the edges and a drop there does nothing, also for a block of the same row.
+- **Content.** A column holds any blocks, several of them below each other, including images and an embedded database. It cannot hold further columns: a layout is not dropped inside one, not even below a list item.
 - **Width.** Columns start equally wide. Dragging the gap between two columns moves width from one to the other; neither gets narrower than a tenth of the row. Widths are proportions, so they hold when the window is resized.
-- **Removing.** Moving or deleting the last block of a column removes the column. When one column is left, its blocks become ordinary blocks again.
-- **Narrow windows.** When the text area is narrower than 480 px, the columns are stacked, left to right becoming top to bottom. The stored layout does not change.
+- **Removing.** Moving or deleting the last block of a column removes the column. When one column is left, its blocks become ordinary blocks again. Erasing the text of the last block keeps the column; one more Backspace removes it.
+- **Narrow windows.** When the text area is narrower than 480 px, the columns are stacked, left to right becoming top to bottom. The stored layout does not change. While they are stacked, no columns can be made by dragging.
 - **Keyboard.** The arrow keys move the cursor into, between and out of columns. Undo and redo include creating, moving and resizing.
-- **Selecting.** A drag beside the text selects a column layout as a whole. A block inside a column can be selected with its handle.
+- **Selecting.** A drag beside the text selects a column layout as a whole. A block inside a column can be selected with its handle. The layout has no handle: a selected one is moved by the handle of a block selected with it.
 - **Embedded database.** Inside a column the table is as wide as the column and scrolls sideways.
 - **Export.** Markdown has no columns: their blocks follow each other, column by column from left to right, without a trace of the layout.
 
@@ -86,17 +86,17 @@ Two block types, both without content of their own:
 | `columnList` | `column` only, at least two                           | none                                   |
 | `column`     | any block except `columnList`; only in a `columnList` | `width`: number, proportion, default 1 |
 
-They are declared as layout blocks (`layoutOnly`, `children`, `placeable: 'namedOnly'` for `column`, `renderFrame`). Core dissolves a `columnList` with too few children. Dropping at an edge, the limit of five and resizing are ours.
+They are declared as layout blocks (`layoutOnly`, `children`, `placeable: 'namedOnly'` for `column`, `renderFrame`). Core dissolves a `columnList` with too few children when blocks are removed through its API, but not when they are moved by drag and drop or the keyboard; an editor plugin of ours does the same there, in the same undo step. Dropping at an edge, the limit of five and resizing are ours.
 
 Storage does not change: blocks already nest through `children`, so there is no migration, and search and backlinks work on the blocks inside a column as they do elsewhere.
 
-#### To verify first
+#### Verified against core 0.58.0
 
-These rest on the documentation and type definitions of the installed core, not on a trial. The first pull request starts by checking them, and this section is updated if one does not hold:
+What the design rests on was checked with the first pull request. All three points hold:
 
-- The block handle and dragging work for blocks inside a layout block.
-- `computeDropPosition` can show a vertical line at a block's edge, and the drop can be handled there.
-- A `columnList` saved and loaded again is unchanged.
+- The block handle and dragging work for blocks inside a layout block. The handle of the layout itself never shows, because the pointer in a gap counts for the block beside it.
+- `computeDropPosition` shows a vertical line at a block's edge (`block-vertical-left` and `block-vertical-right`). It only draws: the drop is handled in a `handleDrop` of our own, which reads the position from the drop event and does not rely on an earlier `dragover`.
+- A `columnList` saved and loaded again is unchanged, ids and widths included.
 
 ## Commands
 
@@ -144,7 +144,7 @@ src/features/editor/
   SlashMenu.tsx              → the custom slash menu
   slashMenuItems.ts          → entries, groups, Markdown shortcuts
   images.ts                  → upload and reference resolution
-  columns/                   → the two block specs, dropping at an edge, resizing
+  columns/                   → the two block specs, dropping at an edge, removing empty columns, resizing
 src-tauri/src/export/
   markdown.rs                → writes the blocks of columns one after another
 ```

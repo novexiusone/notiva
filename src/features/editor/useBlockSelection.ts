@@ -1,3 +1,4 @@
+import { SideMenuExtension } from '@blocknote/core/extensions';
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import type { schema } from '@/features/editor/schema';
 
@@ -12,10 +13,13 @@ export type BlockHighlight = {
   height: number;
 };
 
-/** The outer elements of the top-level blocks, in order. */
+/** The outer element of a block, of a column layout or of a column. */
+const BLOCK = ':is(.bn-block-outer, .column-list, .column)';
+
+/** The outer elements of the top-level blocks, in order. A column layout is one of them. */
 function topBlocks(root: HTMLElement) {
   return Array.from(
-    root.querySelectorAll<HTMLElement>(':scope > .bn-block-group > .bn-block-outer'),
+    root.querySelectorAll<HTMLElement>(`:scope > .bn-block-group > ${BLOCK}[data-id]`),
   );
 }
 
@@ -34,7 +38,7 @@ function measureBlocks(editor: Editor, wrapper: HTMLElement | null, ids: string[
   const frame = wrapper?.getBoundingClientRect();
   if (!root || !frame) return [];
   return ids.flatMap((id) => {
-    const element = root.querySelector<HTMLElement>(`.bn-block-outer[data-id="${id}"]`);
+    const element = root.querySelector<HTMLElement>(`${BLOCK}[data-id="${id}"]`);
     if (!element) return [];
     const rect = element.getBoundingClientRect();
     return [
@@ -126,7 +130,16 @@ export function useBlockSelection(editor: Editor, wrapper: RefObject<HTMLElement
       const first = touched[0];
       const last = touched.at(-1);
       // One block has no range to select; it is shown selected all the same.
-      if (first && last && first !== last) editor.setSelection(first, last);
+      if (first && last && first !== last)
+        editor.setSelection(textBlock(first, 0), textBlock(last, -1));
+    };
+
+    /** A selection starts and ends in text, so for a column layout in its first or last block. */
+    const textBlock = (id: string, end: 0 | -1) => {
+      let block = editor.getBlock(id);
+      while (block && (block.type === 'columnList' || block.type === 'column'))
+        block = block.children.at(end);
+      return block?.id ?? id;
     };
 
     /** A single block has no range between blocks, so the block itself is selected. */
@@ -175,16 +188,10 @@ export function useBlockSelection(editor: Editor, wrapper: RefObject<HTMLElement
       picked = [];
       // The block handle: its block is shown selected while the handle's menu is open.
       const handle = event.target.closest('.bn-side-menu [draggable="true"]');
-      const root = editor.domElement;
-      if (handle && root) {
-        const rect = handle.getBoundingClientRect();
-        const middle = rect.top + rect.height / 2;
-        const block = topBlocks(root).find((candidate) => {
-          const box = candidate.getBoundingClientRect();
-          return box.top <= middle && middle <= box.bottom;
-        });
+      if (handle) {
+        const id = editor.getExtension(SideMenuExtension)?.store.state?.blockId;
         stoppedAt = Date.now();
-        setIds(block?.dataset.id ? [block.dataset.id] : []);
+        setIds(id ? [id] : []);
         return;
       }
       if (!startsDrag(event.target)) return;
