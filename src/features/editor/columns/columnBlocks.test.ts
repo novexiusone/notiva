@@ -20,11 +20,21 @@ const list = (...children: object[]) => ({ id: 'list', type: 'columnList', props
 const saved = (editor: { document: unknown }) =>
   JSON.parse(JSON.stringify(editor.document)) as { id: string; type: string }[];
 
+const mounted: BlockNoteEditor<any, any, any>[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 function open(...blocks: object[]) {
   const editor = BlockNoteEditor.create({ schema, initialContent: blocks as never });
   editor.mount(document.createElement('div'));
+  mounted.push(editor);
   return editor;
 }
+
+// BlockNote redraws on a timer after a change. It has to run while jsdom still
+// exists, or the run fails with "document is not defined".
+afterEach(async () => {
+  await new Promise((resolve) => setTimeout(resolve));
+  for (const editor of mounted.splice(0)) editor.unmount();
+});
 
 describe('the column blocks', () => {
   it('load and save a layout unchanged, ids and widths included', () => {
