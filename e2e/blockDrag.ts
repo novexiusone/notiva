@@ -11,12 +11,15 @@ type Point = { x: number; y: number };
  * few small pointer moves on the handle: with large first steps the pointer
  * is over another block before the browser starts the drag, the side menu
  * re-renders for that block and the drag never reaches BlockNote.
+ *
+ * `beforeDrop` runs with the button still down, to look at the drop line.
  */
 export async function dragByHandle(
   page: Page,
   source: Locator,
   drop: Point,
   from: 'below' | 'above',
+  beforeDrop?: () => Promise<void>,
 ) {
   const box = (await source.boundingBox())!;
   // A block of one line is hovered in its middle; the side menu does not show on its top edge.
@@ -44,5 +47,6 @@ export async function dragByHandle(
   await page.mouse.move(start.x + 6, start.y + 6);
   await page.mouse.move(drop.x, drop.y + (from === 'below' ? 9 : -9), { steps: 12 });
   await page.mouse.move(drop.x, drop.y, { steps: 4 });
+  await beforeDrop?.();
   await page.mouse.up();
 }

@@ -8,6 +8,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useCreateDatabase } from '@/features/databases/api';
 import { RowDestinationContext } from '@/features/databases/rowDestination';
 import { useBlocks, useSaveBlocks } from '@/features/editor/api';
+import { columnDropCursor } from '@/features/editor/columns/dropBeside';
 import { schema } from '@/features/editor/schema';
 import { SlashMenu } from '@/features/editor/SlashMenu';
 import {
@@ -103,6 +104,8 @@ function LoadedEditor({
     },
     // The pointer shows the block handle and the + from the gutter beside the text, too.
     sideMenu: { hoverMargin: 96 },
+    // Blocks dropped at the edge of another one become a column.
+    dropCursor: columnDropCursor,
     _tiptapOptions: {
       editorProps: {
         // Keys pressed inside an embedded database belong to the database. Without

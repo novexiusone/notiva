@@ -3,6 +3,7 @@ import type { DropAnchor, RowDestination } from '@/features/databases/rowDestina
 import type { useCreateBlockNote } from '@blocknote/react';
 
 type Editor = ReturnType<typeof useCreateBlockNote>;
+type Point = { x: number; y: number };
 type AnyBlock = { id: string; type: string; props: object; children: AnyBlock[] };
 
 function findDatabaseBlock(blocks: AnyBlock[], databaseId: string): AnyBlock | null {
@@ -13,6 +14,23 @@ function findDatabaseBlock(blocks: AnyBlock[], databaseId: string): AnyBlock | n
     if (below) return below;
   }
   return null;
+}
+
+/** The element of a block as it is laid out: its own, or that of a column layout or column. */
+const elementOf = (root: Element, id: string) =>
+  root.querySelector(`:is([data-node-type="blockOuter"], .column-list, .column)[data-id="${id}"]`);
+
+/**
+ * The blocks a row can be dropped between at this point: those of the page,
+ * or those of the column under the pointer.
+ */
+function blocksAt(root: Element, blocks: AnyBlock[], { x, y }: Point): AnyBlock[] {
+  const contains = (block: AnyBlock) => {
+    const box = elementOf(root, block.id)?.getBoundingClientRect();
+    return box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  };
+  const layout = blocks.find((block) => block.type === 'columnList' && contains(block));
+  return layout?.children.find(contains)?.children ?? blocks;
 }
 
 /**
@@ -36,13 +54,15 @@ export function useRowDestination(editor: unknown, pageId: string, canReceive: b
         if (y < around.top - 20 || y > around.bottom + 200) return null;
         const own = root.querySelector(`[data-database-block="${databaseId}"]`);
         const inside = own?.getBoundingClientRect();
-        if (inside && y >= inside.top && y <= inside.bottom) return null;
+        const candidates = blocksAt(root, blocks.document as unknown as AnyBlock[], { x, y });
+        // Beside the database there is only the margin, unless it is in a column.
+        const inColumn = own?.closest('.column')?.getBoundingClientRect();
+        const beside = inColumn && (x < inColumn.left || x > inColumn.right);
+        if (inside && !beside && y >= inside.top && y <= inside.bottom) return null;
 
         let last: { id: string; box: DOMRect } | null = null;
-        for (const block of blocks.document) {
-          const element = root.querySelector(
-            `[data-node-type="blockOuter"][data-id="${block.id}"]`,
-          );
+        for (const block of candidates) {
+          const element = elementOf(root, block.id);
           if (!element) continue;
           const box = element.getBoundingClientRect();
           if (y < box.top + box.height / 2) {

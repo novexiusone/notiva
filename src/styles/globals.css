@@ -311,6 +311,30 @@
 }
 
 /*
+ * Columns share the row in proportion to their `width` prop, set as flex-grow.
+ * Below 480px (STACK_BELOW in the editor's columns/layout.ts) the basis turns
+ * from 0 into far more than the row holds, so every column takes a row of its own.
+ */
+.column-list {
+  --column-gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--column-gap);
+}
+
+.column {
+  flex: 1 1 max(0px, calc((480px - 100%) * 999));
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* In a column the row handles of a database get the gap beside it, not more. */
+.bn-root.bn-container .column .bn-block-content[data-content-type='database'] {
+  margin-left: calc(-1 * var(--column-gap));
+  width: calc(100% + var(--column-gap));
+}
+
+/*
  * A selected database block (after a click on its handle) is a soft surface
  * with room around it, not an outline. The surface reaches 8px beyond the
  * block, so nothing moves.
